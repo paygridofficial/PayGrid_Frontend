@@ -1,36 +1,97 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PayGrid Frontend
 
-## Getting Started
+PayGrid helps online vendors get paid with certainty. It gives vendors a reliable way to collect and verify payments, track orders and payouts, and build trust with their customers. Payments are powered by [Kora](https://www.korahq.com).
 
-First, run the development server:
+This repository contains the web frontend.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Tech stack
+
+- [Next.js](https://nextjs.org) (App Router)
+- TypeScript
+- Tailwind CSS
+- npm
+
+## Prerequisites
+
+- Node.js 20 or newer (22 recommended)
+- npm
+- Git
+
+## Getting started
+
+1. Clone the repository and install dependencies:
+
+   ```bash
+   git clone <repository-url>
+   cd paygrid-frontend
+   npm install
+   ```
+
+2. Create your local environment file:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+   Then fill in the values (see [Environment variables](#environment-variables)).
+
+3. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+4. Open [http://localhost:3000](http://localhost:3000) in your browser. The page reloads as you edit files.
+
+## Available scripts
+
+| Command             | Description                            |
+| ------------------- | -------------------------------------- |
+| `npm run dev`       | Start the development server           |
+| `npm run build`     | Create a production build              |
+| `npm run start`     | Run the production build               |
+| `npm run lint`      | Check code with ESLint                 |
+| `npm run typecheck` | Check TypeScript types (if configured) |
+| `npm run format`    | Format code with Prettier (if set up)  |
+
+## Environment variables
+
+Copy `.env.example` to `.env.local` and set:
+
+| Variable                   | Description                         |
+| -------------------------- | ----------------------------------- |
+| `NEXT_PUBLIC_API_BASE_URL` | Base URL of the PayGrid backend API |
+| `NEXT_PUBLIC_APP_URL`      | Public URL of this frontend         |
+
+Never commit `.env.local`. Only variables that start with `NEXT_PUBLIC_` are exposed to the browser. When you add a new variable, add it to `.env.example` too.
+
+## Project structure
+
+```
+src/
+  app/          Routes, layouts and pages (App Router)
+  components/   Reusable UI components
+  features/     Code that belongs to one feature (one folder per feature)
+  hooks/        Shared React hooks
+  lib/          Helpers and utilities
+  types/        Shared TypeScript types
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Keep code inside `src/features/<feature-name>/` while only that feature uses it, and move it to `components/` or `lib/` once two or more features need it.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Working as a team
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Branch from `main` for each task, for example `feature/vendor-dashboard` or `fix/login-error`.
+- Open a pull request and get a review from your teammate before merging.
+- Run `npm run lint` before pushing.
+- Agree on API response shapes with the backend early, and keep shared types in `src/types/`.
 
-## Learn More
+## Deployment
 
-To learn more about Next.js, take a look at the following resources:
+The app can be deployed to [Vercel](https://vercel.com/new) or any host that supports Next.js. Set the environment variables listed above in your hosting provider's settings before deploying. See the [Next.js deployment docs](https://nextjs.org/docs/app/building-your-application/deploying) for details.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Learn more
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Next.js Documentation](https://nextjs.org/docs)
+- [Tailwind CSS Documentation](https://tailwindcss.com/docs)
+- [Kora Developer Docs](https://developers.korapay.com)
