@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  
   images: {
     remotePatterns: [
       {
@@ -21,6 +22,12 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+
+  async rewrites() {
+  const target = process.env.API_PROXY_TARGET; // server-only: no NEXT_PUBLIC_
+  if (!target) return [];
+  return [{ source: "/api/:path*", destination: `${target}/:path*` }];
+},
 };
 
 export default nextConfig;

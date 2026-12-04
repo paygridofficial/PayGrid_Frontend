@@ -5,22 +5,26 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
+import Toast from "@/components/ui/Toast";
 import { LoginErrors, LoginField, LoginPayload } from "@/types/auth";
 import { validateLoginForm } from "@/validation/register";
 import PasswordToggleButton from "@/components/ui/PasswordToggleButton";
+import { useLoginMutation } from "@/store/api/authApi";
+import { getApiErrorMessage } from "@/lib/errors";
 
 const INITIAL_VALUES: LoginPayload = {
-    email: "",
-    password: "",
-}
+  email: "",
+  password: "",
+};
 
 const Login = () => {
   const router = useRouter();
+  const [login, { isLoading: isSubmitting }] = useLoginMutation();
 
   const [formData, setFormData] = useState<LoginPayload>(INITIAL_VALUES);
   const [showPassword, setShowPassword] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<LoginErrors>({});
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [touched, setTouched] = useState<{
     email?: boolean;
     password?: boolean;
@@ -29,6 +33,7 @@ const Login = () => {
   const handleFieldChange = (field: LoginField, value: string) => {
     const updated = { ...formData, [field]: value };
     setFormData(updated);
+    if (successMessage) setSuccessMessage(null);
 
     if (touched[field] || errors[field]) {
       const nextErrors = validateLoginForm(updated);
@@ -51,6 +56,7 @@ const Login = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setSuccessMessage(null);
     setTouched({ email: true, password: true });
 
     const nextErrors = validateLoginForm(formData);
@@ -60,22 +66,58 @@ const Login = () => {
     }
 
     setErrors({});
-    setIsSubmitting(true);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 450));
-      router.push("/dashboard");
-    } catch {
+      const res = await login(formData).unwrap();
+      const message =
+        (res as { message?: string } | undefined)?.message ??
+        "Login successful";
+      setSuccessMessage(message);
+      // router.push("/dashboard");
+    } catch (err) {
       setErrors({
-        form: "We couldn't connect to sign you in. Please try again.",
+        form: getApiErrorMessage(
+          err,
+          "We couldn't connect to sign you in. Please try again."
+        ),
       });
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
+  const toastState = errors.form
+    ? {
+        open: true,
+        variant: "error" as const,
+        title: "Sign in failed",
+        message: errors.form,
+        onClose: () => setErrors((prev) => ({ ...prev, form: undefined })),
+      }
+    : successMessage
+      ? {
+          open: true,
+          variant: "success" as const,
+          title: "Welcome back",
+          message: successMessage,
+          onClose: () => setSuccessMessage(null),
+        }
+      : {
+          open: false,
+          variant: "info" as const,
+          title: undefined,
+          message: null,
+          onClose: () => {},
+        };
+
   return (
     <div className="w-full font-sans">
+      <Toast
+        open={toastState.open}
+        variant={toastState.variant}
+        title={toastState.title}
+        message={toastState.message}
+        onClose={toastState.onClose}
+      />
+
       <div className="mb-7">
         <p className="text-[11px] font-semibold uppercase tracking-widest text-ocean-teal">
           Account Sign In
@@ -89,27 +131,6 @@ const Login = () => {
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        {errors.form && (
-          <div
-            role="alert"
-            className="flex items-start gap-2.5 rounded-2xl border border-deep-teal/25 bg-pale-sage px-4 py-3 text-xs font-medium leading-relaxed text-deep-teal"
-          >
-            <svg
-              aria-hidden="true"
-              className="mt-0.5 h-4 w-4 shrink-0 text-deep-teal"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-            >
-              <path
-                fillRule="evenodd"
-                d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.75-11.25a.75.75 0 011.5 0v4.5a.75.75 0 01-1.5 0v-4.5zm.75 8a1 1 0 100-2 1 1 0 000 2z"
-                clipRule="evenodd"
-              />
-            </svg>
-            <span>{errors.form}</span>
-          </div>
-        )}
-
         <Input
           id="login-email"
           name="email"
@@ -147,11 +168,11 @@ const Login = () => {
             value={formData.password}
             error={errors.password}
             rightAddon={
-                <PasswordToggleButton
-                    visible={showPassword}
-                    disabled={isSubmitting}
-                    onToggle={() => setShowPassword((prev) => !prev)}
-                />
+              <PasswordToggleButton
+                visible={showPassword}
+                disabled={isSubmitting}
+                onToggle={() => setShowPassword((prev) => !prev)}
+              />
             }
             onBlur={() => handleBlur("password")}
             onChange={(e) => handleFieldChange("password", e.target.value)}
@@ -159,8 +180,6 @@ const Login = () => {
             containerClassName="-mt-5"
           />
         </div>
-
-        
 
         <Button
           type="submit"
