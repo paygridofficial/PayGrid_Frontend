@@ -1,102 +1,95 @@
+// components/ui/Button.tsx
 "use client";
 
-import React, { forwardRef } from "react";
-
-type ButtonVariant = "primary" | "secondary" | "outline" | "ghost";
-type ButtonSize = "sm" | "md" | "lg";
+import React from "react";
+import Link from "next/link";
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
+  variant?: "primary" | "secondary" | "ghost";
+  size?: "sm" | "md" | "lg";
+  fullWidth?: boolean;
   loading?: boolean;
   loadingText?: string;
-  fullWidth?: boolean;
-  leftIcon?: React.ReactNode;
+  href?: string;
   rightIcon?: React.ReactNode;
+  leftIcon?: React.ReactNode;
 }
 
-const VARIANT_CLASSES: Record<ButtonVariant, string> = {
+const variantStyles: Record<NonNullable<ButtonProps["variant"]>, string> = {
   primary:
-    "bg-deep-teal text-warm-ivory shadow-sm hover:bg-ocean-teal focus-visible:ring-soft-mint",
+    "bg-gradient-to-r from-ocean-teal via-ocean-teal to-deep-teal bg-[length:200%_100%] bg-[position:100%_0] text-warm-ivory shadow-md shadow-deep-teal/20 hover:bg-[position:0_0]",
   secondary:
-    "bg-pale-sage text-deep-teal hover:bg-soft-mint/30 focus-visible:ring-ocean-teal",
-  outline:
-    "border border-soft-mint/70 bg-transparent text-charcoal hover:bg-pale-sage/50 hover:text-deep-teal focus-visible:ring-soft-mint",
+    "border border-soft-mint bg-gradient-to-r from-pale-sage via-pale-sage to-background bg-[length:200%_100%] bg-[position:100%_0] text-deep-teal hover:border-ocean-teal hover:bg-[position:0_0]",
   ghost:
-    "bg-transparent text-charcoal/80 hover:bg-pale-sage/50 hover:text-ocean-teal focus-visible:ring-soft-mint",
+    "bg-gradient-to-r from-pale-sage/75 via-pale-sage/75 to-transparent bg-[length:200%_100%] bg-[position:100%_0] text-charcoal hover:bg-[position:0_0] hover:text-deep-teal",
 };
 
-const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "rounded-xl px-4 py-2 text-xs",
-  md: "rounded-2xl px-6 py-3 text-sm",
-  lg: "rounded-2xl px-7 py-3.5 text-base",
+const sizeStyles: Record<NonNullable<ButtonProps["size"]>, string> = {
+  sm: "h-9 px-4 text-xs rounded-lg gap-1.5",
+  md: "h-11 px-6 text-sm rounded-xl gap-2",
+  lg: "h-12 px-7 text-sm rounded-xl gap-2.5",
 };
 
-const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    {
-      type = "button",
-      variant = "primary",
-      size = "md",
-      loading = false,
-      loadingText,
-      fullWidth = false,
-      leftIcon,
-      rightIcon,
-      disabled,
-      className = "",
-      children,
-      ...props
-    },
-    ref
-  ) => {
-    const isDisabled = disabled || loading;
+const Button = ({
+  children,
+  variant = "primary",
+  size = "md",
+  fullWidth = false,
+  loading = false,
+  loadingText,
+  href,
+  leftIcon,
+  rightIcon,
+  className = "",
+  disabled,
+  ...props
+}: ButtonProps) => {
+  const classes = `inline-flex shrink-0 items-center justify-center whitespace-nowrap font-sans font-semibold transition-[background-position,border-color,color,box-shadow] duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-soft-mint disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60 ${
+    variantStyles[variant]
+  } ${sizeStyles[size]} ${fullWidth ? "w-full" : ""} ${className}`;
 
-    return (
-      <button
-        ref={ref}
-        type={type}
-        disabled={isDisabled}
-        aria-busy={loading || undefined}
-        className={`inline-flex items-center justify-center gap-2 font-sans font-medium rounded-lg transition-all duration-200 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-65 disabled:active:scale-100 ${
-          fullWidth ? "w-full" : ""
-        } ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
-        {...props}
-      >
-        {loading ? (
-          <svg
+  const content = (
+    <>
+      {loading ? (
+        <>
+          <span
             aria-hidden="true"
-            className="h-4 w-4 animate-spin shrink-0"
-            viewBox="0 0 24 24"
-            fill="none"
-          >
-            <circle
-              className="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              strokeWidth="3"
-            />
-            <path
-              className="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-            />
-          </svg>
-        ) : (
-          leftIcon && <span className="shrink-0">{leftIcon}</span>
-        )}
+            className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+          />
+          <span>{loadingText ?? children}</span>
+        </>
+      ) : (
+        <>
+          {leftIcon && <span className="inline-flex shrink-0">{leftIcon}</span>}
+          <span>{children}</span>
+          {rightIcon && (
+            <span className="inline-flex shrink-0 transition-transform duration-300 ease-out group-hover:translate-x-0.5">
+              {rightIcon}
+            </span>
+          )}
+        </>
+      )}
+    </>
+  );
 
-        <span>{loading && loadingText ? loadingText : children}</span>
-
-        {!loading && rightIcon && <span className="shrink-0">{rightIcon}</span>}
-      </button>
+  if (href && !disabled && !loading) {
+    return (
+      <Link href={href} className={`group ${classes}`}>
+        {content}
+      </Link>
     );
   }
-);
 
-Button.displayName = "Button";
+  return (
+    <button
+      disabled={disabled || loading}
+      className={`group ${classes}`}
+      {...props}
+    >
+      {content}
+    </button>
+  );
+};
 
 export default Button;

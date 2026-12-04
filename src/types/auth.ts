@@ -31,3 +31,33 @@ export interface LoginErrors {
   password?: string;
   form?: string;
 }
+
+// export type VerificationStatus = "unverified" | "pending" | "verified"
+
+export type AuthUser = {
+  id: string;
+  email: string;
+  businessName?: string;
+  phoneNumber: string;
+  isEmailVerified: boolean;
+  isKycComplete: boolean,
+  role: string
+}
+
+export type LoginApiResponse = {
+  status: boolean;
+  message: string;
+  accessToken: string;
+  data: {
+    id: string;
+    name: string;
+    email: string;
+    phone_number: string;
+    isVerified: boolean;
+    isActivated: boolean;
+    role: string;
+  };
+};
+
+
+export type LoginResult = {accessToken: string; user: AuthUser}
