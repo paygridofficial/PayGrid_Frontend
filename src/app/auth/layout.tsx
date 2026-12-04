@@ -73,6 +73,7 @@ const AuthLayout = ({
 }: AuthLayoutProps) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const year = new Date().getFullYear();
 
   const safeSlides = slides.length > 0 ? slides : DEFAULT_SLIDES;
   const activeSlide = safeSlides[activeIndex % safeSlides.length];
@@ -111,6 +112,8 @@ const AuthLayout = ({
       goToPrevious();
     }
   };
+
+
 
   return (
     <div className="min-h-dvh w-full bg-background font-sans text-charcoal lg:grid lg:h-dvh lg:grid-cols-2 lg:overflow-hidden">
@@ -216,7 +219,7 @@ const AuthLayout = ({
         </div>
 
         <div className="relative z-10 flex shrink-0 items-center justify-between border-t border-soft-mint/20 pt-4 text-xs text-pale-sage/80">
-          <span>&copy; {new Date().getFullYear()} Paygrid</span>
+          <span suppressHydrationWarning>&copy; {year || "2026"} Paygrid</span>
           <Link
             href="/#help-faqs"
             className="transition-colors hover:text-warm-ivory"

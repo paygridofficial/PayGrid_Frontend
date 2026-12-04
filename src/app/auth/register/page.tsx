@@ -1,17 +1,23 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import { RegisterErrors, RegisterPayload } from "@/types/auth";
-import { normalizeRegisterPayload, validateRegisterForm } from "@/validation/register";
+import {
+  normalizeRegisterPayload,
+  validateRegisterForm,
+} from "@/validation/register";
 import PasswordToggleButton from "@/components/ui/PasswordToggleButton";
-
+import { useRegisterMutation } from "@/store/api/authApi";
+import { getApiErrorMessage } from "@/lib/errors";
+import Toast from "@/components/ui/Toast";
 
 const Register = () => {
   const router = useRouter();
+  const [register, { isLoading: isSubmitting }] = useRegisterMutation();
 
   const [formData, setFormData] = useState<RegisterPayload>({
     name: "",
@@ -23,12 +29,17 @@ const Register = () => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errors, setErrors] = useState<RegisterErrors>({});
   const [touched, setTouched] = useState<
     Partial<Record<keyof RegisterErrors, boolean>>
   >({});
 
+  useEffect(() => {
+    if (!successMessage) return;
+    const timer = setTimeout(() => setSuccessMessage(null), 6000);
+    return () => clearTimeout(timer);
+  }, [successMessage]);
 
   const handleFieldChange = (field: keyof RegisterPayload, value: string) => {
     const updated = { ...formData, [field]: value };
@@ -56,18 +67,17 @@ const Register = () => {
   const handleTermsChange = (checked: boolean) => {
     setAcceptedTerms(checked);
     if (touched.terms || errors.terms) {
-        const nextErrors = validateRegisterForm(formData, checked)
-        setErrors((prev) => ({
-            ...prev,
-            terms: nextErrors.terms
-        }))
+      const nextErrors = validateRegisterForm(formData, checked);
+      setErrors((prev) => ({
+        ...prev,
+        terms: nextErrors.terms,
+      }));
     }
-  }
-
-
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setSuccessMessage(null);
     setTouched({
       name: true,
       email: true,
@@ -84,37 +94,59 @@ const Register = () => {
     }
 
     setErrors({});
-    setIsSubmitting(true);
 
-    const payload = normalizeRegisterPayload(formData)
+    const payload = normalizeRegisterPayload(formData);
 
     try {
-      // Replace with your registration endpoint:
-      // const response = await fetch("/api/auth/register", {
-      //   method: "POST",
-      //   headers: { "Content-Type": "application/json" },
-      //   body: JSON.stringify(payload),
-      // });
-      // if (!response.ok) {
-      //   const data = await response.json().catch(() => null);
-      //   setErrors({ form: data?.message ?? "Registration failed." });
-      //   return;
-      // }
-
-      console.log("Register payload:", payload);
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      router.push("/dashboard");
-    } catch {
+      const res = await register(payload).unwrap();
+      const message =
+        (res as { message?: string } | undefined)?.message ??
+        "Account created! Check your email to verify your account.";
+      setSuccessMessage(message);
+    } catch (err) {
       setErrors({
-        form: "We couldn't create your account right now. Please try again.",
+        form: getApiErrorMessage(
+          err,
+          "We couldn't create your account right now. Please try again."
+        ),
       });
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
+  const toastState = errors.form
+    ? {
+        open: true,
+        variant: "error" as const,
+        title: "Registration failed",
+        message: errors.form,
+        onClose: () => setErrors((prev) => ({ ...prev, form: undefined })),
+      }
+    : successMessage
+      ? {
+          open: true,
+          variant: "success" as const,
+          title: "Account created",
+          message: successMessage,
+          onClose: () => setSuccessMessage(null),
+        }
+      : {
+          open: false,
+          variant: "info" as const,
+          title: undefined,
+          message: null,
+          onClose: () => {},
+        };
+
   return (
     <div className="w-full font-sans">
+      <Toast
+        open={toastState.open}
+        variant={toastState.variant}
+        title={toastState.title}
+        message={toastState.message}
+        onClose={toastState.onClose}
+      />
+
       <div className="mb-5">
         <p className="text-[11px] font-semibold uppercase tracking-widest text-ocean-teal">
           Create Account
@@ -128,15 +160,6 @@ const Register = () => {
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
-        {errors.form && (
-          <div
-            role="alert"
-            className="rounded-xl border border-error/40 bg-error-soft px-4 py-2.5 text-xs font-medium text-error"
-          >
-            {errors.form}
-          </div>
-        )}
-
         <Input
           id="register-name"
           name="name"
@@ -205,10 +228,10 @@ const Register = () => {
           value={formData.password}
           error={errors.password}
           rightAddon={
-            <PasswordToggleButton 
-            visible={showPassword}
-            disabled={isSubmitting}
-            onToggle={()=> setShowPassword((prev) => !prev)}
+            <PasswordToggleButton
+              visible={showPassword}
+              disabled={isSubmitting}
+              onToggle={() => setShowPassword((prev) => !prev)}
             />
           }
           onBlur={() => handleBlur("password")}

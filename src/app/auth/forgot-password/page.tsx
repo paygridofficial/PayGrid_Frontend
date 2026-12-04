@@ -90,7 +90,7 @@ const ForgotPassword = () => {
         <div className="space-y-3">
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             size="md"
             fullWidth
             loading={isSubmitting}
