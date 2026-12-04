@@ -7,24 +7,55 @@ type MockHandler = (request: FetchArgs) => unknown;
 
 const handlers: Record<string, MockHandler> = {
   "POST /auth/login": () => ({
-  status: true,
-  message: "Login successful.",
-  accessToken: "mock-token",
-  data: {
-    id: "mock_1",
-    name: "Acme Ltd",
-    email: "dera@example.com",
-    phone_number: "+2348012345678",
-    isVerified: true,
-    isActivated: false,
-    role: "business",
-  },
-}),
+    status: true,
+    message: "Login successful.",
+    accessToken: "mock-token",
+    data: {
+      id: "mock_1",
+      name: "Acme Ltd",
+      email: "dera@example.com",
+      phone_number: "+2348012345678",
+      isVerified: true,
+      isActivated: false,
+      role: "business",
+    },
+  }),
 
-"POST /auth/register": () => ({
-  status: true,
-  message: "Registration successful. Check your email to verify your account.",
-}),
+  "POST /auth/register": () => ({
+    status: true,
+    message: "Registration successful. Check your email to verify your account.",
+  }),
+
+  "POST /auth/forget": () => ({
+    status: true,
+    message: "A verification code has been sent to your email.",
+  }),
+
+  "POST /auth/verify": (req) => {
+    const body = req.body as { otp?: string } | undefined;
+    if (body?.otp !== "123456") {
+      throw { status: 400, data: { message: "Invalid or expired code." } };
+    }
+    return { status: true, message: "Email verified successfully." };
+  },
+
+  "POST /auth/resend-otp": () => ({
+    status: true,
+    message: "A new code has been sent to your email.",
+  }),
+
+  "POST /auth/reset": () => ({
+    status: true,
+    message: "Password reset successful.",
+  }),
+
+  "PATCH /auth/password": (req) => {
+    const body = req.body as { currentPassword?: string } | undefined;
+    if (body?.currentPassword === "wrongpass") {
+      throw { status: 400, data: { message: "Current password is incorrect." } };
+    }
+    return { status: true, message: "Password changed successfully." };
+  },
 };
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -35,11 +66,16 @@ export async function resolveMock(
   const request: FetchArgs = typeof args === "string" ? { url: args } : args;
   const key = `${(request.method ?? "GET").toUpperCase()} ${request.url}`;
 
-  await wait(400); 
+  await wait(400);
 
   const handler = handlers[key];
   if (!handler) {
     return { error: { status: 404, data: { message: `No mock for ${key}` } } };
   }
-  return { data: handler(request) };
+
+  try {
+    return { data: handler(request) };
+  } catch (e) {
+    return { error: e as FetchBaseQueryError };
+  }
 }

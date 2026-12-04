@@ -103,6 +103,9 @@ const Register = () => {
         (res as { message?: string } | undefined)?.message ??
         "Account created! Check your email to verify your account.";
       setSuccessMessage(message);
+      setTimeout(() => {
+        router.push(`/auth/verify?email=${encodeURIComponent(payload.email)}`);
+      }, 1200);
     } catch (err) {
       setErrors({
         form: getApiErrorMessage(
