@@ -12,6 +12,8 @@ import {
   ResetPasswordPayload,
 } from "@/types/auth";
 import { validateResetPasswordForm } from "@/validation/password";
+import { useResetPasswordMutation } from "@/store/api/authApi";
+import { getApiErrorMessage } from "@/lib/errors";
 
 const INITIAL_VALUES: ResetPasswordPayload = {
   password: "",
@@ -20,7 +22,10 @@ const INITIAL_VALUES: ResetPasswordPayload = {
 
 const ResetPasswordForm = () => {
   const searchParams = useSearchParams();
-  const token = searchParams.get("token");
+  const email = searchParams.get("email");
+
+  const [resetPassword, { isLoading: isSubmitting }] =
+    useResetPasswordMutation();
 
   const [formData, setFormData] =
     useState<ResetPasswordPayload>(INITIAL_VALUES);
@@ -29,7 +34,6 @@ const ResetPasswordForm = () => {
   const [touched, setTouched] = useState<
     Partial<Record<ResetPasswordField, boolean>>
   >({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDone, setIsDone] = useState(false);
 
   const handleFieldChange = (field: ResetPasswordField, value: string) => {
@@ -55,6 +59,7 @@ const ResetPasswordForm = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!email) return;
     setTouched({ password: true, confirmPassword: true });
 
     const nextErrors = validateResetPasswordForm(formData);
@@ -64,34 +69,21 @@ const ResetPasswordForm = () => {
     }
 
     setErrors({});
-    setIsSubmitting(true);
 
     try {
-      // Replace with your reset-password endpoint:
-      // const response = await fetch("/api/auth/reset-password", {
-      //   method: "POST",
-      //   headers: { "Content-Type": "application/json" },
-      //   body: JSON.stringify({ token, password: formData.password }),
-      // });
-      // if (!response.ok) {
-      //   const data = await response.json().catch(() => null);
-      //   setErrors({ form: data?.message ?? "This reset link is invalid or has expired." });
-      //   return;
-      // }
-
-      await new Promise((resolve) => setTimeout(resolve, 600));
+      await resetPassword({ email, password: formData.password }).unwrap();
       setIsDone(true);
-    } catch {
+    } catch (err) {
       setErrors({
-        form: "We couldn't reset your password right now. Please try again.",
+        form: getApiErrorMessage(
+          err,
+          "We couldn't reset your password right now. Please try again."
+        ),
       });
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
-  // No token in the URL
-  if (!token) {
+  if (!email) {
     return (
       <div className="w-full font-sans">
         <div className="mb-7">
@@ -102,7 +94,7 @@ const ResetPasswordForm = () => {
             Invalid reset link
           </h1>
           <p className="mt-1.5 text-sm leading-relaxed text-charcoal/70">
-            This link is missing or has expired. Request a new one to continue.
+            This page is missing details. Start the reset again to continue.
           </p>
         </div>
 
@@ -110,7 +102,7 @@ const ResetPasswordForm = () => {
           href="/auth/forgot-password"
           className="block rounded-2xl bg-deep-teal px-6 py-3 text-center text-sm font-medium text-warm-ivory shadow-sm transition-colors hover:bg-ocean-teal"
         >
-          Request a new link
+          Start again
         </Link>
       </div>
     );
@@ -231,7 +223,6 @@ const ResetPasswordForm = () => {
   );
 };
 
-// useSearchParams needs a Suspense boundary in the Next.js App Router
 const ResetPassword = () => (
   <Suspense fallback={null}>
     <ResetPasswordForm />

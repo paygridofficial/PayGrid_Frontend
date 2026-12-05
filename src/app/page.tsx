@@ -9,9 +9,6 @@ export default function EntrySplashPage() {
   const router = useRouter();
 
   return (
-    <SplashScreen
-      duration={2000}
-      onComplete={() => router.replace("/home")}
-    />
+    <SplashScreen duration={2000} onComplete={() => router.replace("/home")} />
   );
 }

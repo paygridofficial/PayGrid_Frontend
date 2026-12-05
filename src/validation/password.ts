@@ -1,5 +1,7 @@
 import { EMAIL_REGEX } from "@/config/constants";
 import type {
+  ChangePasswordErrors,
+  ChangePasswordFormValues,
   ForgotPasswordErrors,
   ForgotPasswordPayload,
   ResetPasswordErrors,
@@ -36,6 +38,32 @@ export function validateResetPasswordForm(
     errors.confirmPassword = "Please confirm your password.";
   } else if (values.password !== values.confirmPassword) {
     errors.confirmPassword = "Passwords do not match.";
+  }
+
+  return errors;
+}
+
+export function validateChangePasswordForm(
+  values: ChangePasswordFormValues
+): ChangePasswordErrors {
+  const errors: ChangePasswordErrors = {};
+
+  if (!values.currentPassword) {
+    errors.currentPassword = "Current password is required.";
+  }
+
+  if (!values.newPassword) {
+    errors.newPassword = "New password is required.";
+  } else if (values.newPassword.length < 8) {
+    errors.newPassword = "Password must be at least 8 characters.";
+  } else if (values.newPassword === values.currentPassword) {
+    errors.newPassword = "New password must be different from the current one.";
+  }
+
+  if (!values.confirmNewPassword) {
+    errors.confirmNewPassword = "Please confirm your new password.";
+  } else if (values.newPassword !== values.confirmNewPassword) {
+    errors.confirmNewPassword = "Passwords do not match.";
   }
 
   return errors;

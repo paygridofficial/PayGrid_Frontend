@@ -73,7 +73,9 @@ const Login = () => {
         (res as { message?: string } | undefined)?.message ??
         "Login successful";
       setSuccessMessage(message);
-      // router.push("/dashboard");
+      setTimeout(() => {
+        router.push("/dashboard");
+      }, 3000)
     } catch (err) {
       setErrors({
         form: getApiErrorMessage(

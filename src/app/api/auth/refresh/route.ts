@@ -9,7 +9,7 @@ export async function GET() {
   if (!target) {
     return NextResponse.json(
       { message: "API_PROXY_TARGET is not set" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 
@@ -20,7 +20,10 @@ export async function GET() {
 
   const upstream = await fetch(`${target}/auth/refresh`, {
     method: "GET",
-    headers: { Authorization: `Bearer ${refreshToken}` },
+    headers: {
+      Authorization: `Bearer ${refreshToken}`,
+      Cookie: `${REFRESH_COOKIE}=${refreshToken}`,
+    },
     cache: "no-store",
   });
 

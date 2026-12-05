@@ -6,12 +6,16 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import { ForgotPasswordErrors } from "@/types/auth";
 import { validateForgotPasswordForm } from "@/validation/password";
+import { useForgotPasswordMutation } from "@/store/api/authApi";
+import { getApiErrorMessage } from "@/lib/errors";
 
 const ForgotPassword = () => {
+  const [forgotPassword, { isLoading: isSubmitting }] =
+    useForgotPasswordMutation();
+
   const [email, setEmail] = useState("");
   const [errors, setErrors] = useState<ForgotPasswordErrors>({});
   const [touched, setTouched] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSent, setIsSent] = useState(false);
 
   const handleChange = (value: string) => {
@@ -28,31 +32,18 @@ const ForgotPassword = () => {
     setErrors((prev) => ({ ...prev, email: next.email }));
   };
 
-  const sendResetLink = async () => {
-    setIsSubmitting(true);
+  const sendCode = async () => {
     setErrors({});
-
     try {
-      // Replace with your forgot-password endpoint:
-      // const response = await fetch("/api/auth/forgot-password", {
-      //   method: "POST",
-      //   headers: { "Content-Type": "application/json" },
-      //   body: JSON.stringify({ email: email.trim() }),
-      // });
-      // if (!response.ok) {
-      //   const data = await response.json().catch(() => null);
-      //   setErrors({ form: data?.message ?? "Something went wrong." });
-      //   return;
-      // }
-
-      await new Promise((resolve) => setTimeout(resolve, 600));
+      await forgotPassword({ email: email.trim() }).unwrap();
       setIsSent(true);
-    } catch {
+    } catch (err) {
       setErrors({
-        form: "We couldn't send the reset link right now. Please try again.",
+        form: getApiErrorMessage(
+          err,
+          "We couldn't send the code right now. Please try again."
+        ),
       });
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -66,7 +57,7 @@ const ForgotPassword = () => {
       return;
     }
 
-    await sendResetLink();
+    await sendCode();
   };
 
   if (isSent) {
@@ -77,17 +68,25 @@ const ForgotPassword = () => {
             Check your email
           </p>
           <h1 className="mt-1.5 font-heading text-2xl font-bold tracking-tight text-charcoal sm:text-3xl">
-            Reset link sent
+            Code sent
           </h1>
           <p className="mt-1.5 text-sm leading-relaxed text-charcoal/70">
             If an account exists for{" "}
             <span className="font-semibold text-charcoal">{email.trim()}</span>,
-            you&apos;ll receive a link to reset your password shortly. The link
-            expires in 1 hour.
+            you&apos;ll receive a verification code shortly.
           </p>
         </div>
 
         <div className="space-y-3">
+          <Link
+            href={`/auth/verify?email=${encodeURIComponent(
+              email.trim()
+            )}&flow=reset`}
+            className="block rounded-2xl bg-deep-teal px-6 py-3 text-center text-sm font-medium text-warm-ivory shadow-sm transition-colors hover:bg-ocean-teal"
+          >
+            Enter code
+          </Link>
+
           <Button
             type="button"
             variant="secondary"
@@ -95,17 +94,10 @@ const ForgotPassword = () => {
             fullWidth
             loading={isSubmitting}
             loadingText="Resending..."
-            onClick={sendResetLink}
+            onClick={sendCode}
           >
-            Resend link
+            Resend code
           </Button>
-
-          <Link
-            href="/auth/login"
-            className="block rounded-2xl bg-deep-teal px-6 py-3 text-center text-sm font-medium text-warm-ivory shadow-sm transition-colors hover:bg-ocean-teal"
-          >
-            Back to sign in
-          </Link>
         </div>
 
         {errors.form && (
@@ -131,8 +123,8 @@ const ForgotPassword = () => {
           Reset your password
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-charcoal/70">
-          Enter the email linked to your account and we&apos;ll send you a link
-          to set a new password.
+          Enter the email linked to your account and we&apos;ll send you a
+          verification code.
         </p>
       </div>
 
@@ -166,10 +158,10 @@ const ForgotPassword = () => {
           size="md"
           fullWidth
           loading={isSubmitting}
-          loadingText="Sending link..."
+          loadingText="Sending code..."
           className="mt-2"
         >
-          Send reset link
+          Send code
         </Button>
 
         <div className="border-t border-soft-mint/30 pt-4 text-center">

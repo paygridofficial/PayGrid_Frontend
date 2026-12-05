@@ -13,6 +13,8 @@
   --color-success-soft: #E3F4ED;
   --color-error: #C84B31;
   --color-error-soft: #FBECE8;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef3c7;
 }
 
 :root {

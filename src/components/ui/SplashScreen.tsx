@@ -4,13 +4,9 @@
 import React, { useEffect, useState } from "react";
 
 export interface SplashScreenProps {
-  /** Hold duration in ms before starting the outward grid transition. Pass null to stay open. */
   duration?: number | null;
-  /** Called once the transition completes and navigation should occur */
   onComplete?: () => void;
-  /** Use light colors tailored for dark backgrounds */
   isLight?: boolean;
-  /** Optional class names on the outer wrapper */
   className?: string;
 }
 
@@ -18,7 +14,6 @@ const COLS = 8;
 const ROWS = 6;
 const TOTAL_CELLS = COLS * ROWS;
 
-// Highlighted ledger blocks along rows/columns for subtle grid rhythm
 const HIGHLIGHTED_BLOCKS = new Set([
   1, 5, 10, 14, 17, 22, 25, 30, 33, 38, 42, 46,
 ]);
@@ -70,7 +65,6 @@ const SplashScreen = ({
             : "scale-[1.03] opacity-0"
       } ${className}`}
     >
-      {/* Outward-Expanding Ledger Grid Matrix */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 grid grid-cols-8 grid-rows-6"
@@ -83,7 +77,7 @@ const SplashScreen = ({
           const dy = (row - (ROWS - 1) / 2) * 38;
           const distanceFromCenter = Math.hypot(
             col - (COLS - 1) / 2,
-            row - (ROWS - 1) / 2
+            row - (ROWS - 1) / 2,
           );
           const mountDelay = Math.round(distanceFromCenter * 35);
           const exitDelay = Math.round(distanceFromCenter * 32);
@@ -122,7 +116,6 @@ const SplashScreen = ({
         })}
       </div>
 
-      {/* Expanding brand glow behind the brand lockup */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(99,184,165,0.28)_0%,rgba(40,111,106,0.18)_55%,transparent_75%)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -134,7 +127,6 @@ const SplashScreen = ({
         }`}
       />
 
-      {/* Open, Unboxed Four-Quadrant Paygrid Lockup Expanding Outward into /home */}
       <div
         className={`relative z-10 flex items-center justify-center px-6 transition-all duration-700 ease-[cubic-bezier(0.32,0,0.67,1)] ${
           isExiting
@@ -144,7 +136,6 @@ const SplashScreen = ({
               : "translate-y-4 scale-95 opacity-0"
         }`}
       >
-        {/* Expanding ring pulse behind the mark */}
         <span
           aria-hidden="true"
           className={`pointer-events-none absolute -left-2 h-36 w-36 rounded-full border border-soft-mint/50 transition-opacity duration-300 sm:h-32 sm:w-32 ${
@@ -162,7 +153,6 @@ const SplashScreen = ({
             className="h-20 w-20 shrink-0 sm:h-16 sm:w-16 md:h-20 md:w-20"
             aria-hidden="true"
           >
-            {/* Top-left */}
             <path
               d="M3 5.5C3 4.67157 3.67157 4 4.5 4H12.5V12.5H3V5.5Z"
               className={
@@ -172,7 +162,6 @@ const SplashScreen = ({
               }
               strokeWidth="1.2"
             />
-            {/* Top-right */}
             <path
               d="M15.5 3.5L24.5 2C25.0523 1.90795 25.5 2.33379 25.5 2.89375V12.5H15.5V3.5Z"
               className={
@@ -182,7 +171,6 @@ const SplashScreen = ({
               }
               strokeWidth="1.2"
             />
-            {/* Bottom-left */}
             <path
               d="M3 15.5H12.5V24L4 25.5C3.44772 25.5921 3 25.1662 3 24.6062V15.5Z"
               className={
@@ -192,7 +180,6 @@ const SplashScreen = ({
               }
               strokeWidth="1.2"
             />
-            {/* Bottom-right */}
             <path
               d="M15.5 15.5H25.5V22.5C25.5 23.3284 24.8284 24 24 24H15.5V15.5Z"
               className={
