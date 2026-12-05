@@ -127,7 +127,7 @@ const Hero = () => {
             transition={{ duration: 0.15, ease: HERO_EASE }}
           >
             <Button
-              href="/#how-it-works"
+              href="/home#how-it-works"
               variant="secondary"
               size="lg"
               className="whitespace-nowrap px-7"
