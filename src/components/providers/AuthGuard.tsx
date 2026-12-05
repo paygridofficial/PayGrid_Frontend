@@ -14,13 +14,19 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     if (status === "unauthenticated") router.replace("/auth/login");
   }, [status, router]);
 
-  if (status !== "authenticated") {
-    return (
+  const isAuthenticated = status === "authenticated";
+
+  return (
+    <>
+      {/* Children always render, so Next.js can validate every dashboard page */}
+      <div inert={!isAuthenticated}>{children}</div>
+
+      {!isAuthenticated && (
       <div
         role="status"
         aria-live="polite"
         aria-label="Authenticating Paygrid session"
-        className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-warm-ivory px-6 text-charcoal select-none"
+        className="fixed inset-0 z-100 flex items-center justify-center overflow-hidden bg-warm-ivory px-6 text-charcoal select-none"
       >
         {/* Precision cross-axis hairlines and calibrated rings */}
         <div
@@ -107,8 +113,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </div>
-    );
-  }
-
-  return <>{children}</>;
+      )}
+    </>
+  );
 }
