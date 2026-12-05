@@ -39,11 +39,11 @@ const navItemVariants: Variants = {
 };
 
 const NAV_ITEMS = [
-  { label: "Home", href: "/" },
-  { label: "How It Works", href: "/#how-it-works" },
-  { label: "For Vendors", href: "/#for-vendors" },
-  { label: "For Buyers", href: "/#for-buyers" },
-  { label: "Help / FAQs", href: "/#help-faqs" },
+  { label: "Home", href: "/home" },
+  { label: "How It Works", href: "/home#how-it-works" },
+  { label: "For Vendors", href: "/home#for-vendors" },
+  { label: "For Buyers", href: "/home#for-buyers" },
+  { label: "Help / FAQs", href: "/home#help-faqs" },
 ];
 
 const Header = () => {
@@ -53,7 +53,7 @@ const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    if (pathname !== "/") {
+    if (pathname !== "/home") {
       setActiveNav("");
       return;
     }
