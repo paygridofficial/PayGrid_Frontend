@@ -67,15 +67,23 @@ const Login = () => {
 
     setErrors({});
 
-    try {
+        try {
       const res = await login(formData).unwrap();
-      const message =
-        (res as { message?: string } | undefined)?.message ??
-        "Login successful";
-      setSuccessMessage(message);
+
+      // Unverified vendors go straight to the verification screen
+      const destination = res.user.isKycComplete
+        ? "/dashboard"
+        : "/dashboard/verification";
+
+      setSuccessMessage(
+        res.user.isKycComplete
+          ? "Login successful"
+          : "Login successful. Let's finish verifying your account."
+      );
+
       setTimeout(() => {
-        router.push("/dashboard");
-      }, 3000)
+        router.push(destination);
+      }, 3000);
     } catch (err) {
       setErrors({
         form: getApiErrorMessage(
