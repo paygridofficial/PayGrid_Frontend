@@ -1,5 +1,5 @@
 import { Plus, MoveRight, ShieldCheck } from "lucide-react";
-import ButtonLink from "@/components/ui/ButtonLink";
+import OpenCreateRequestButton from "./OpenCreateRequestButton";
 
 const STEPS = [
   {
@@ -111,13 +111,10 @@ export default function FirstRequestCard() {
             Ready to collect? Generate a payment link in under a minute.
           </p>
 
-          <ButtonLink
-            href="/dashboard/payment-requests/new"
-            className="w-full justify-center sm:w-auto"
-          >
-            <Plus aria-hidden="true" className="h-4 w-4" />
-            <span>Create payment request</span>
-          </ButtonLink>
+          <OpenCreateRequestButton
+            label="Create payment request"
+            className="w-full sm:w-auto"
+          />
         </div>
       </div>
     </section>

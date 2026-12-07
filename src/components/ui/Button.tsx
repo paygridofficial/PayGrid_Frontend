@@ -4,8 +4,7 @@
 import React from "react";
 import Link from "next/link";
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "secondary" | "ghost";
   size?: "sm" | "md" | "lg";
   fullWidth?: boolean;
@@ -34,7 +33,7 @@ const sizeStyles: Record<NonNullable<ButtonProps["size"]>, string> = {
 const Button = ({
   children,
   variant = "primary",
-  size = "md",
+  size = "sm",
   fullWidth = false,
   loading = false,
   loadingText,

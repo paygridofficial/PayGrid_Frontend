@@ -1,9 +1,5 @@
 import { BANKS } from "@/config/banks";
-import type {
-  KycErrors,
-  KycFormValues,
-  KycUploadPayload,
-} from "@/types/kyc";
+import type { KycErrors, KycFormValues, KycUploadPayload } from "@/types/kyc";
 
 export const ID_NUMBER_LENGTH = 11;
 export const ACCOUNT_NUMBER_LENGTH = 10;
@@ -60,6 +56,7 @@ export function toKycPayload(values: KycFormValues): KycUploadPayload {
       verification_consent: values.consent,
     },
     bank: {
+      bank_name: values.bankName.trim(),
       account_name: values.accountName.trim(),
       account_number: values.accountNumber,
       bank_code: values.bankCode,

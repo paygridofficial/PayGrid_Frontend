@@ -65,6 +65,9 @@ export const authApi = baseApi.injectEndpoints({
       query: (body) => ({ url: "/auth/password", method: "PATCH", body }),
       transformResponse: toMessage,
     }),
+    logout: build.mutation<void, void>({
+      query: () => ({ url: "/auth/logout", method: "POST" }),
+    }),
   }),
 });
 
@@ -76,4 +79,5 @@ export const {
   useResendOtpMutation,
   useResetPasswordMutation,
   useChangePasswordMutation,
+  useLogoutMutation,
 } = authApi;

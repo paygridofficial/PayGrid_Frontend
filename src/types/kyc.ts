@@ -8,6 +8,7 @@ export interface KycFormValues {
   bankCode: string;
   accountNumber: string;
   accountName: string;
+  bankName: string;
   consent: boolean;
 }
 
@@ -34,6 +35,7 @@ export interface KycUploadPayload {
     verification_consent: boolean;
   };
   bank: {
+    bank_name: string;
     account_name: string;
     account_number: string;
     bank_code: string;

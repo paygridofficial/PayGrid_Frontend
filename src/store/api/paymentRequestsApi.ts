@@ -1,9 +1,28 @@
-import { CreatePaymentRequestInput } from "@/types/paymentRequest";
 import { baseApi } from "./baseApi";
+import { mockPaymentRequests } from "@/mocks/paymentRequests";
+import type {
+  CreatedPaymentLink,
+  CreatePaymentRequestApiResponse,
+  CreatePaymentRequestInput,
+  PaymentRequest,
+} from "@/types/paymentRequest";
 
-export const paymentRequestApi = baseApi.injectEndpoints({
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export const paymentRequestsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    createPaymentRequest: build.mutation<unknown, CreatePaymentRequestInput>({
+    getPaymentRequests: build.query<PaymentRequest[], void>({
+      query: () => "/transactions",
+      transformResponse: (
+        response: { data?: PaymentRequest[] } | PaymentRequest[],
+      ) => (Array.isArray(response) ? response : (response.data ?? [])),
+      providesTags: ["PaymentRequest"],
+    }),
+
+    createPaymentRequest: build.mutation<
+      CreatedPaymentLink,
+      CreatePaymentRequestInput
+    >({
       query: (input) => {
         const body = new FormData();
         body.append("name", input.name);
@@ -12,9 +31,21 @@ export const paymentRequestApi = baseApi.injectEndpoints({
         body.append("unit_price", String(input.unit_price));
         input.pictures.forEach((file) => body.append("pictures", file));
 
-        return { url: "/payment-request", method: "POST", body };
+        return { url: "/transactions/links", method: "POST", body };
       },
+      transformResponse: (
+        res: CreatePaymentRequestApiResponse,
+      ): CreatedPaymentLink => ({
+        reference: res.data.reference,
+        url: res.data.url,
+        expiresAt: new Date(
+          Date.now() + res.data.expiresInSeconds * 1000,
+        ).toISOString(),
+      }),
       invalidatesTags: ["PaymentRequest"],
     }),
   }),
 });
+
+export const { useGetPaymentRequestsQuery, useCreatePaymentRequestMutation } =
+  paymentRequestsApi;

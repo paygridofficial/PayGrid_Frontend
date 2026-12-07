@@ -39,7 +39,7 @@ interface BankPickerProps {
   hint?: string;
   disabled?: boolean;
   logos?: Record<string, string>;
-  onChange: (code: string) => void;
+  onChange: (bank: { code: string; name: string }) => void;
   onBlur?: () => void;
 }
 
@@ -68,7 +68,7 @@ const BankPicker = ({
     const q = query.trim().toLowerCase();
     if (!q) return BANKS;
     return BANKS.filter(
-      (bank) => bank.name.toLowerCase().includes(q) || bank.code.includes(q)
+      (bank) => bank.name.toLowerCase().includes(q) || bank.code.includes(q),
     );
   }, [query]);
 
@@ -113,12 +113,16 @@ const BankPicker = ({
     setOpen(true);
   };
 
-  const handleSelect = (code: string) => {
-    onChange(code);
-    closePanel();
+  const handleSelect = (bank: Bank) => {
+    onChange({ code: bank.code, name: bank.name });
+    setOpen(false);
+    setQuery("");
+    triggerRef.current?.focus();
   };
 
-  const handleSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleSearchKeyDown = (
+    event: React.KeyboardEvent<HTMLInputElement>,
+  ) => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setActiveIndex((i) => Math.min(i + 1, filtered.length - 1));
@@ -128,7 +132,7 @@ const BankPicker = ({
     } else if (event.key === "Enter") {
       event.preventDefault();
       const bank = filtered[activeIndex];
-      if (bank) handleSelect(bank.code);
+      if (bank) handleSelect(bank);
     } else if (event.key === "Escape") {
       event.preventDefault();
       closePanel();
@@ -225,7 +229,7 @@ const BankPicker = ({
                     role="option"
                     aria-selected={isSelected}
                     onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => handleSelect(bank.code)}
+                    onClick={() => handleSelect(bank)}
                     onMouseEnter={() => setActiveIndex(index)}
                     className={`flex cursor-pointer items-center gap-2.5 px-4 py-2 text-sm ${
                       isActive ? "bg-pale-sage" : ""

@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import ButtonLink from "@/components/ui/ButtonLink";
+import OpenCreateRequestButton from "./OpenCreateRequestButton";
 import { formatNaira, formatShortDate } from "@/lib/format";
 import type { OverviewData } from "@/types/overview";
 import AttentionList from "./AttentionList";
@@ -41,13 +41,10 @@ export default function OverviewView({ data }: { data: OverviewData }) {
           </p>
         </div>
 
-        <ButtonLink
-          href="/dashboard/payment-requests/new"
-          className="w-full justify-center sm:w-auto"
-        >
-          <Plus aria-hidden="true" className="h-4 w-4" />
-          <span>Create payment request</span>
-        </ButtonLink>
+        <OpenCreateRequestButton
+          label="Create payment request"
+          className="w-full sm:w-auto"
+        />
       </header>
 
       {/* Verification Status Banner */}

@@ -10,7 +10,9 @@ export type OrderStatus =
   | "delivered"
   | "released"
   | "disputed"
-  | "refunded";
+  | "refunded"
+  | "cancelled"
+  | "expired";
 
 export type VerificationState = "unverified" | "pending" | "verified";
 

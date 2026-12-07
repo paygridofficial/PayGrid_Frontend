@@ -1,3 +1,4 @@
+import CreatePaymentRequestModal from "@/components/dashboard/CreatePaymentRequestModal";
 import Sidebar from "@/components/layout/Sidebar";
 import AuthGuard from "@/components/providers/AuthGuard";
 import React from "react";
@@ -27,6 +28,7 @@ export default function DashboardLayout({
           <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
       </div>
+      <CreatePaymentRequestModal />
     </AuthGuard>
   );
 }
