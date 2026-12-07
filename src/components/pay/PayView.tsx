@@ -13,6 +13,8 @@ import { formatNaira } from "@/lib/format";
 import type { PaymentLinkDetails } from "@/types/paymentLink";
 import PayForm from "./PayForm";
 
+const SERVICE_CHARGE = 200;
+
 const timeFormat = new Intl.DateTimeFormat("en-NG", {
   hour: "numeric",
   minute: "2-digit",
@@ -56,7 +58,9 @@ export default function PayView({ link }: { link: PaymentLinkDetails }) {
   const activePhoto = pictures[selectedIndex] ?? pictures[0] ?? null;
   const quantity = Math.max(1, Number(link.quantity) || 1);
   const unitPrice = Number(link.unitPrice) || 0;
-  const total = quantity * unitPrice;
+  const subtotal = quantity * unitPrice;
+  const serviceCharge = SERVICE_CHARGE;
+  const total = subtotal + serviceCharge;
 
   const formattedExpiry = useMemo(() => {
     if (!link.expiresAt) return null;
@@ -92,14 +96,12 @@ export default function PayView({ link }: { link: PaymentLinkDetails }) {
 
       {/* Asymmetric Split Layout */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        {/* Left Column (7 cols): Item Showcase + Description */}
         <section
           aria-labelledby="pay-item"
           className="overflow-hidden rounded-2xl border border-soft-mint/65 bg-warm-ivory shadow-[0_10px_30px_rgba(15,42,46,0.05)] lg:sticky lg:top-28 lg:col-span-7"
         >
           <div className="bg-pale-sage/50">
             {activePhoto ? (
-              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={activePhoto}
                 alt={link.itemName}
@@ -138,7 +140,6 @@ export default function PayView({ link }: { link: PaymentLinkDetails }) {
                           : "border-transparent opacity-70 hover:opacity-100"
                       }`}
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={src}
                         alt=""
@@ -171,9 +172,7 @@ export default function PayView({ link }: { link: PaymentLinkDetails }) {
           </div>
         </section>
 
-        {/* Right Column (5 cols): Price Ledger + Buyer Form */}
         <div className="space-y-4 lg:col-span-5">
-          {/* Order Summary Ticket */}
           <section
             aria-label="Order summary"
             className="rounded-2xl border border-soft-mint/65 bg-warm-ivory p-5 shadow-[0_10px_30px_rgba(15,42,46,0.05)] sm:p-6"
@@ -206,7 +205,14 @@ export default function PayView({ link }: { link: PaymentLinkDetails }) {
                   {quantity} × {formatNaira(unitPrice)}
                 </dt>
                 <dd className="font-mono tabular-nums text-charcoal">
-                  {formatNaira(total)}
+                  {formatNaira(subtotal)}
+                </dd>
+              </div>
+
+              <div className="flex items-center justify-between text-charcoal/75">
+                <dt>Service fee</dt>
+                <dd className="font-mono tabular-nums text-charcoal">
+                  {formatNaira(serviceCharge)}
                 </dd>
               </div>
 
@@ -229,7 +235,6 @@ export default function PayView({ link }: { link: PaymentLinkDetails }) {
             </div>
           </section>
 
-          {/* Checkout Form or Unavailable Card */}
           {link.status === "active" ? (
             <section
               aria-labelledby="pay-details"

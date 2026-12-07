@@ -18,7 +18,26 @@ export type StartPaymentInput = {
   reference: string;
   name: string;
   email: string;
+  phone_number: string;
 };
 
-export type PayFormValues = { name: string; email: string };
+export type PayFormValues = {
+  name: string;
+  email: string;
+  phone_number: string;
+};
 export type PayFormErrors = Partial<Record<keyof PayFormValues, string>>;
+
+export type paymentStatusApiResponse = {
+  status: boolean;
+  message: string;
+  data: {
+    reference: string;
+    paymentStatus: string;
+  };
+};
+
+export type PaymentStatusResult = {
+  reference: string;
+  paymentStatus: string;
+};

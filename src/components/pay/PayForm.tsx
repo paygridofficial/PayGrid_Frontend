@@ -19,7 +19,11 @@ export default function PayForm({
   disabled?: boolean; // for expired or already paid links
 }) {
   const [startPayment, { isLoading }] = useStartPaymentMutation();
-  const [values, setValues] = useState<PayFormValues>({ name: "", email: "" });
+  const [values, setValues] = useState<PayFormValues>({
+    name: "",
+    email: "",
+    phone_number: "",
+  });
   const [errors, setErrors] = useState<Errors>({});
   const [redirecting, setRedirecting] = useState(false);
 
@@ -45,6 +49,7 @@ export default function PayForm({
         reference,
         name: values.name.trim(),
         email: values.email.trim(),
+        phone_number: values.phone_number.trim(),
       }).unwrap();
 
       if (!isTrustedCheckoutUrl(started.checkoutUrl)) {
@@ -111,6 +116,18 @@ export default function PayForm({
         disabled={busy || disabled}
         onChange={(e) => setField("email", e.target.value)}
         placeholder="you@example.com"
+      />
+      <Input
+        id="pay-phone"
+        name="phone_number"
+        type="texy"
+        label="Phone number"
+        autoComplete="phone number"
+        value={values.phone_number}
+        error={errors.phone_number}
+        disabled={busy || disabled}
+        onChange={(e) => setField("phone_number", e.target.value)}
+        placeholder="07022553912"
       />
 
       <Button

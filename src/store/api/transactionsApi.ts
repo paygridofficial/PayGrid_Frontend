@@ -4,6 +4,8 @@ import type {
   PaymentLinkDetails,
 } from "@/types/paymentLink";
 import type {
+  paymentStatusApiResponse,
+  PaymentStatusResult,
   StartedPayment,
   StartPaymentApiResponse,
   StartPaymentInput,
@@ -35,12 +37,24 @@ export const transactionsApi = baseApi.injectEndpoints({
       },
     }),
 
-    // Public: called by buyers, who are not logged in.
+    getPaymentStatus: build.query<PaymentStatusResult, string>({
+      query: (reference) => ({
+        url: "/transactions/verify",
+        params: { reference },
+      }),
+      transformResponse: (
+        res: paymentStatusApiResponse,
+      ): PaymentStatusResult => ({
+        reference: res.data.reference,
+        paymentStatus: res.data.paymentStatus,
+      }),
+    }),
+
     startPayment: build.mutation<StartedPayment, StartPaymentInput>({
-      query: ({ reference, name, email }) => ({
+      query: ({ reference, name, email, phone_number }) => ({
         url: `/transactions/links/pay?ref=${encodeURIComponent(reference)}`,
         method: "POST",
-        body: { name, email },
+        body: { name, email, phone_number },
       }),
       transformResponse: (res: StartPaymentApiResponse): StartedPayment => ({
         transactionReference: res.data.reference,
@@ -51,5 +65,9 @@ export const transactionsApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetPaymentLinkQuery, useStartPaymentMutation } =
-  transactionsApi;
+export const {
+  useGetPaymentLinkQuery,
+  useGetPaymentStatusQuery,
+  useLazyGetPaymentStatusQuery,
+  useStartPaymentMutation,
+} = transactionsApi;

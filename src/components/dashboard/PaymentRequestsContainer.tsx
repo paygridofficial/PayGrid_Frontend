@@ -4,12 +4,9 @@ import { useAppSelector } from "@/store/hooks/useSelector";
 import { useGetPaymentRequestsQuery } from "@/store/api/paymentRequestsApi";
 import PaymentRequestsView from "./PaymentRequestsView";
 
-const USING_SAMPLE_DATA = true; // set to false once the real endpoint is wired
-
 export default function PaymentRequestsContainer() {
   const status = useAppSelector((state) => state.session.status);
 
-  // skip: wait until the session is ready, so the request never goes out without a token.
   const { data, isError, refetch } = useGetPaymentRequestsQuery(undefined, {
     skip: status !== "authenticated",
   });
@@ -34,14 +31,25 @@ export default function PaymentRequestsContainer() {
 
   if (!data) {
     return (
-      <div role="status" aria-busy="true" className="space-y-3">
-        <span className="sr-only">Loading payment requests</span>
-        {[0, 1, 2].map((i) => (
-          <div
-            key={i}
-            className="h-16 animate-pulse rounded-xl bg-charcoal/8"
+      <div
+        role="status"
+        aria-live="polite"
+        aria-busy="true"
+        className="flex min-h-64 w-full flex-col items-center justify-center px-6 py-12 text-center"
+      >
+        <div className="relative flex h-11 w-11 items-center justify-center">
+          <span
+            aria-hidden="true"
+            className="h-11 w-11 rounded-full border-4 border-pale-sage border-t-ocean-teal motion-safe:animate-spin"
           />
-        ))}
+        </div>
+
+        <p className="mt-4 font-heading text-base font-bold text-deep-teal">
+          Loading payment requests
+        </p>
+        <p className="mt-1 text-xs text-charcoal/65">
+          Fetching your active and past payment links...
+        </p>
       </div>
     );
   }
