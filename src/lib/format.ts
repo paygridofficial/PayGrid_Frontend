@@ -7,6 +7,7 @@ const nairaFormatter = new Intl.NumberFormat("en-NG", {
 const shortDateFormatter = new Intl.DateTimeFormat("en-NG", {
   day: "numeric",
   month: "short",
+  year: "numeric",
   timeZone: "Africa/Lagos",
 });
 

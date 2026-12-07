@@ -26,9 +26,11 @@ export type PaymentRequest = {
   id: string;
   reference: string;
   name: string;
-  quantity: number;
-  unit_price: number;
-  status: PaymentRequestStatus;
+  item: {
+    quantity: number;
+    unit_price: number;
+  };
+  transactionStatus: PaymentRequestStatus;
   createdAt: string;
 };
 
