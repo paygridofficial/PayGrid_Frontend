@@ -7,11 +7,11 @@ import Button from "@/components/ui/Button";
 import ButtonLink from "@/components/ui/ButtonLink";
 import Toast from "@/components/ui/Toast";
 import BankPicker from "@/components/ui/BankPicker";
-// import { useBankLogos } from "@/hooks/useBankLogos";
-import {useBankLogos} from "@/store/hooks/useBankLogos";
+import { useBankLogos } from "@/store/hooks/useBankLogos";
 import { useUploadKycMutation } from "@/store/api/kycApi";
 import { useAppSelector } from "@/store/hooks/useSelector";
 import { getApiErrorMessage } from "@/lib/errors";
+import Link from "next/link";
 import type {
   KycErrors,
   KycField,
@@ -24,6 +24,9 @@ import {
   toKycPayload,
   validateKycForm,
 } from "@/validation/kyc";
+import OpenCreateRequestButton from "./OpenCreateRequestButton";
+import { useAppDispatch } from "@/store/hooks/useDispatch";
+import { setUser } from "@/store/slices/sessionSlice";
 
 const INITIAL_VALUES: KycFormValues = {
   firstname: "",
@@ -33,6 +36,7 @@ const INITIAL_VALUES: KycFormValues = {
   bankCode: "",
   accountNumber: "",
   accountName: "",
+  bankName: "",
   consent: false,
 };
 
@@ -101,11 +105,12 @@ export default function VerificationView() {
   const user = useAppSelector((state) => state.session.user);
   const [uploadKyc, { isLoading: isSubmitting }] = useUploadKycMutation();
   const logos = useBankLogos();
+  const dispatch = useAppDispatch();
 
   const [formData, setFormData] = useState<KycFormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<KycErrors>({});
   const [touched, setTouched] = useState<Partial<Record<KycField, boolean>>>(
-    {}
+    {},
   );
 
   const selectedIdOption =
@@ -123,7 +128,7 @@ export default function VerificationView() {
 
   const handleChange = <K extends KycField>(
     field: K,
-    value: KycFormValues[K]
+    value: KycFormValues[K],
   ) => {
     const updated = { ...formData, [field]: value };
     setFormData(updated);
@@ -145,9 +150,15 @@ export default function VerificationView() {
   const handleDigits = (
     field: "idNumber" | "accountNumber",
     value: string,
-    max: number
+    max: number,
   ) => {
     handleChange(field, value.replace(/\D/g, "").slice(0, max));
+  };
+
+  const handleBankChange = (bank: { code: string; name: string }) => {
+    const updated = { ...formData, bankCode: bank.code, bankName: bank.name };
+    setFormData(updated);
+    if (touched.bankCode || errors.bankCode) revalidate(updated, "bankCode");
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -159,6 +170,7 @@ export default function VerificationView() {
       bankCode: true,
       accountNumber: true,
       accountName: true,
+      bankName: true,
       consent: true,
     });
 
@@ -169,62 +181,117 @@ export default function VerificationView() {
     }
     setErrors({});
 
-        try {
-      const payload = toKycPayload(formData);
-      console.log("KYC payload:", JSON.stringify(payload, null, 2));
-      await uploadKyc(payload).unwrap();
-      // Clear sensitive values from memory once submitted
+    try {
+      await uploadKyc(toKycPayload(formData)).unwrap();
       setFormData(INITIAL_VALUES);
+      // Confirm with your colleague that a success response means "verified now".
+      // If review takes time, show a "submitted" message here instead.
+      if (user) dispatch(setUser({ ...user, isKycComplete: true }));
     } catch (err) {
-      console.log("KYC error:", err);
       setErrors({
         form: getApiErrorMessage(
           err,
-          "We couldn't verify your details right now. Please try again."
+          "We couldn't verify your details right now. Please try again.",
         ),
       });
     }
   };
 
-  // ---------- Already verified ----------
   if (user?.isKycComplete) {
     return (
-      <div className="space-y-8">
-        <header className="border-b border-deep-teal/10 pb-6">
-          <h1 className="font-heading text-2xl font-bold tracking-tight text-deep-teal sm:text-3xl">
-            Verification
-          </h1>
-          <p className="mt-1 text-sm text-charcoal/70">
-            Your identity and payout account.
-          </p>
+      <div className="w-full space-y-6">
+        <header className="flex flex-col gap-3 border-b border-deep-teal/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="font-heading text-2xl font-bold tracking-tight text-deep-teal sm:text-3xl">
+              Verification
+            </h1>
+            <p className="mt-1 text-sm text-charcoal/70">
+              Your identity and payout account.
+            </p>
+          </div>
+
+          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-ocean-teal/25 bg-pale-sage px-3 py-1 font-mono text-[11px] font-semibold tracking-wider text-deep-teal uppercase">
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 rounded-full bg-ocean-teal"
+            />
+            Verified · NGN
+          </span>
         </header>
 
-        <section className="max-w-xl rounded-2xl border border-deep-teal/10 bg-white p-6 shadow-xs sm:p-8">
-          <span
-            aria-hidden="true"
-            className="flex h-12 w-12 items-center justify-center rounded-2xl bg-deep-teal text-warm-ivory"
-          >
-            <BadgeCheck className="h-6 w-6" />
-          </span>
-          <h2 className="mt-4 font-heading text-xl font-semibold tracking-tight text-deep-teal">
-            Your business is verified
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-charcoal/75">
-            Your identity and payout account are confirmed. Payouts for
-            completed orders will be sent to the bank account you added.
-          </p>
+        <section
+          aria-labelledby="verified-heading"
+          className="w-full overflow-hidden rounded-2xl border border-soft-mint/70 bg-warm-ivory shadow-2xs"
+        >
+          {/* Main Credential Row */}
+          <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:flex-row lg:items-center">
+            <div className="flex items-start gap-4">
+              <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-deep-teal text-soft-mint">
+                <BadgeCheck aria-hidden="true" className="h-6 w-6" />
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-1 -bottom-1 h-3 w-3 rounded-full border-2 border-warm-ivory bg-ocean-teal"
+                />
+              </div>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href="/dashboard" className="justify-center">
-              Back to overview
-            </ButtonLink>
-            <ButtonLink
-              href="/dashboard/payment-requests/new"
-              variant="secondary"
-              className="justify-center"
-            >
-              Create payment request
-            </ButtonLink>
+              <div>
+                <p className="font-mono text-[11px] font-semibold tracking-wider text-ocean-teal uppercase">
+                  Active Merchant Status
+                </p>
+                <h2
+                  id="verified-heading"
+                  className="mt-0.5 font-heading text-xl font-bold tracking-tight text-deep-teal sm:text-2xl"
+                >
+                  {user?.businessName
+                    ? `${user.businessName} is verified`
+                    : "Your business is verified"}
+                </h2>
+                <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-charcoal/75">
+                  Your identity and payout account are confirmed. Payouts for
+                  completed orders settle automatically to the bank account you
+                  added.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row">
+              <OpenCreateRequestButton
+                label="Create payment request"
+                className="w-full sm:w-auto"
+              />
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center justify-center rounded-xl border border-deep-teal/15 bg-pale-sage/55 px-5 py-2.5 text-sm font-semibold whitespace-nowrap text-deep-teal transition-colors hover:bg-pale-sage"
+              >
+                Back to overview
+              </Link>
+            </div>
+          </div>
+
+          {/* Attached 3-Item Ledger Strip */}
+          <div className="grid divide-y divide-deep-teal/10 border-t border-deep-teal/10 bg-pale-sage/35 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="flex items-center justify-between px-6 py-3.5 text-xs sm:justify-start sm:gap-3">
+              <span className="font-medium text-charcoal/65">Identity</span>
+              <span className="font-mono font-semibold text-deep-teal">
+                Confirmed
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between px-6 py-3.5 text-xs sm:justify-start sm:gap-3">
+              <span className="font-medium text-charcoal/65">
+                Payout account
+              </span>
+              <span className="font-mono font-semibold text-deep-teal">
+                Connected · NGN
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between px-6 py-3.5 text-xs sm:justify-start sm:gap-3">
+              <span className="font-medium text-charcoal/65">Escrow links</span>
+              <span className="font-mono font-semibold text-ocean-teal">
+                Enabled
+              </span>
+            </div>
           </div>
         </section>
       </div>
@@ -356,7 +423,7 @@ export default function VerificationView() {
                 error={errors.bankCode}
                 logos={logos}
                 onBlur={() => handleBlur("bankCode")}
-                onChange={(code) => handleChange("bankCode", code)}
+                onChange={handleBankChange}
               />
 
               <Input
@@ -375,7 +442,7 @@ export default function VerificationView() {
                   handleDigits(
                     "accountNumber",
                     e.target.value,
-                    ACCOUNT_NUMBER_LENGTH
+                    ACCOUNT_NUMBER_LENGTH,
                   )
                 }
                 placeholder="0123456789"

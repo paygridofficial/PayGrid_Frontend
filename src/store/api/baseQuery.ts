@@ -27,6 +27,7 @@ const PUBLIC_AUTH_URLS = [
   "/auth/resend-otp",
   "/auth/reset",
   "/auth/refresh",
+  "/transactions/links/pay",
 ];
 
 export const baseQuery: BaseQueryFn<
@@ -39,7 +40,9 @@ export const baseQuery: BaseQueryFn<
   let result = await rawBaseQuery(args, api, extraOptions);
 
   const url = typeof args === "string" ? args : args.url;
-  const isPublicAuthCall = PUBLIC_AUTH_URLS.some((path) => url.startsWith(path));
+  const isPublicAuthCall = PUBLIC_AUTH_URLS.some((path) =>
+    url.startsWith(path),
+  );
 
   if (result.error?.status === 401 && !isPublicAuthCall) {
     const refreshed = await refreshSession();

@@ -15,14 +15,18 @@ import {
   BadgeCheck,
   MoreHorizontal,
   X,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import { useAppSelector } from "@/store/hooks/useSelector";
 import { maskEmail } from "@/lib/maskEmail";
 import { getInitials } from "@/lib/getInitials";
-import { env } from "@/config/env";
 import { useAppDispatch } from "@/store/hooks/useDispatch";
 import { clearSession } from "@/store/slices/sessionSlice";
 import { baseApi } from "@/store/api/baseApi";
+import { useLogoutMutation } from "@/store/api/authApi";
+import { useSidebarCollapsed } from "@/lib/useSidebarCollapsed";
+import { useHydrated } from "@/lib/useHydrated";
 
 export const NAV_ITEMS = [
   { label: "Overview", href: "/dashboard", icon: LayoutDashboard, exact: true },
@@ -51,9 +55,13 @@ const MOBILE_TAB_ITEMS = [
 const Sidebar = () => {
   const pathname = usePathname();
   const dispatch = useAppDispatch();
+  const hydrated = useHydrated();
   const router = useRouter();
-  const [moreOpen, setMoreOpen] = useState(false);
-  const user = useAppSelector((state) => state.session.user);
+  const [moreOpenFor, setMoreOpenFor] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useSidebarCollapsed();
+  const sessionUser = useAppSelector((state) => state.session.user);
+  const user = hydrated ? sessionUser : null;
+  const [logout, { isLoading: isLoggingOut }] = useLogoutMutation();
 
   const checkActive = (href: string, exact?: boolean) => {
     if (exact) return pathname === href;
@@ -62,11 +70,15 @@ const Sidebar = () => {
 
   const handleLogout = async () => {
     try {
-      await fetch(`${env.apiBaseUrl}/auth/logout`, { method: "POST" });
+      await logout().unwrap();
     } catch (error) {}
     dispatch(clearSession());
     dispatch(baseApi.util.resetApiState());
     router.replace("/auth/login");
+  };
+
+  const toggleCollapsed = () => {
+    setCollapsed(!collapsed);
   };
 
   const isMoreActive =
@@ -78,18 +90,11 @@ const Sidebar = () => {
     setMoreOpen(false);
   }, [pathname]);
 
-  useEffect(() => {
-    if (!moreOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMoreOpen(false);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [moreOpen]);
+  const moreOpen = moreOpenFor === pathname;
+  const setMoreOpen = (open: boolean) => setMoreOpenFor(open ? pathname : null);
 
   return (
     <>
-      {/* Mobile Bottom Sheet Backdrop ("More" drawer) */}
       {moreOpen && (
         <div
           onClick={() => setMoreOpen(false)}
@@ -98,7 +103,6 @@ const Sidebar = () => {
         />
       )}
 
-      {/* Mobile "More" Drawer (Disputes, Verification, Settings, Account) */}
       <div
         role="dialog"
         aria-modal="true"
@@ -182,6 +186,7 @@ const Sidebar = () => {
           <button
             type="button"
             onClick={handleLogout}
+            disabled={isLoggingOut}
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-soft-mint/15 bg-ocean-teal/20 px-3.5 py-2.5 text-sm font-medium text-pale-sage/90 transition-colors hover:bg-ocean-teal/40 hover:text-warm-ivory"
           >
             <LogOut className="h-4 w-4 text-soft-mint" />
@@ -229,7 +234,7 @@ const Sidebar = () => {
 
         <button
           type="button"
-          onClick={() => setMoreOpen((prev) => !prev)}
+          onClick={() => setMoreOpen(!moreOpen)}
           aria-expanded={moreOpen}
           aria-label="More navigation options"
           className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-medium transition-colors ${
@@ -256,14 +261,27 @@ const Sidebar = () => {
       {/* Main Desktop Sidebar Rail — strictly capped at 100dvh */}
       <aside
         aria-label="Primary Sidebar"
-        className="sticky top-0 z-30 hidden h-dvh max-h-dvh w-68 shrink-0 flex-col justify-between overflow-hidden border-r border-soft-mint/15 bg-deep-teal text-warm-ivory lg:flex"
+        className={`sticky top-0 z-30 hidden h-dvh max-h-dvh shrink-0 flex-col justify-between overflow-visible border-r border-soft-mint/15 bg-deep-teal text-warm-ivory transition-[width] duration-200 ease-out lg:flex ${
+          collapsed ? "w-20" : "w-68"
+        }`}
       >
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4">
-          {/* Brand Header */}
-          <div className="mb-5 flex shrink-0 items-center justify-between px-2">
+        <div
+          className={`flex min-h-0 flex-1 flex-col py-4 ${
+            collapsed
+              ? "overflow-visible px-2.5"
+              : "overflow-y-auto px-4 scrollbar-none [&::-webkit-scrollbar]:hidden"
+          }`}
+        >
+          {/* Brand Header + Collapse Toggle */}
+          <div
+            className={`mb-5 flex shrink-0 items-center ${
+              collapsed ? "flex-col gap-3 px-0" : "justify-between px-2"
+            }`}
+          >
             <Link
               href="/home"
-              className="group inline-flex items-center gap-2.5"
+              aria-label="Paygrid Home"
+              className="group relative inline-flex items-center gap-2.5"
             >
               <svg
                 width="28"
@@ -295,21 +313,56 @@ const Sidebar = () => {
                   strokeWidth="1.2"
                 />
               </svg>
-              <span className="font-heading text-2xl font-bold tracking-tight text-warm-ivory">
-                Paygrid
-              </span>
+              {!collapsed && (
+                <span className="font-heading text-2xl font-bold tracking-tight text-warm-ivory">
+                  Paygrid
+                </span>
+              )}
             </Link>
 
-            <span className="rounded-full border border-soft-mint/25 bg-ocean-teal/40 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-soft-mint">
-              NGN
-            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={toggleCollapsed}
+                aria-expanded={!collapsed}
+                aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                className="group relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-soft-mint/15 bg-ocean-teal/25 text-pale-sage/80 transition-colors hover:bg-ocean-teal/50 hover:text-warm-ivory"
+              >
+                {collapsed ? (
+                  <PanelLeftOpen className="h-4 w-4 text-soft-mint" />
+                ) : (
+                  <PanelLeftClose className="h-4 w-4" />
+                )}
+
+                {collapsed && (
+                  <span
+                    role="tooltip"
+                    className="pointer-events-none absolute left-full z-50 ml-3 flex items-center whitespace-nowrap rounded-lg border border-soft-mint/30 bg-deep-teal px-2.5 py-1.5 font-sans text-xs font-semibold text-warm-ivory opacity-0 shadow-lg transition-all duration-150 -translate-x-1 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-1 h-2 w-2 rotate-45 border-b border-l border-soft-mint/30 bg-deep-teal"
+                    />
+                    Expand sidebar
+                  </span>
+                )}
+              </button>
+            </div>
           </div>
 
           {/* Primary Navigation */}
           <div className="space-y-1">
-            <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-pale-sage/55">
-              Workspace
-            </p>
+            {!collapsed ? (
+              <div className="mb-2 flex items-center gap-2 px-3">
+                <span className="h-1 w-1 rounded-full bg-soft-mint/65" />
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-pale-sage/60">
+                  Workspace
+                </p>
+              </div>
+            ) : (
+              <div className="mx-auto mb-2 h-px w-6 bg-soft-mint/15" />
+            )}
+
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = checkActive(item.href, item.exact);
@@ -319,13 +372,20 @@ const Sidebar = () => {
                   key={item.href}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`group flex items-center justify-between rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-150 ${
+                  aria-label={collapsed ? item.label : undefined}
+                  className={`group relative flex items-center rounded-xl py-2.5 text-sm font-medium transition-all duration-150 ${
+                    collapsed ? "justify-center px-0" : "justify-between px-3.5"
+                  } ${
                     isActive
                       ? "bg-ocean-teal text-warm-ivory shadow-xs ring-1 ring-soft-mint/30"
                       : "text-pale-sage/80 hover:bg-ocean-teal/35 hover:text-warm-ivory"
                   }`}
                 >
-                  <span className="flex items-center gap-3">
+                  <span
+                    className={`flex items-center ${
+                      collapsed ? "justify-center" : "gap-3"
+                    }`}
+                  >
                     <Icon
                       className={`h-4 w-4 shrink-0 transition-colors ${
                         isActive
@@ -333,12 +393,33 @@ const Sidebar = () => {
                           : "text-pale-sage/65 group-hover:text-soft-mint"
                       }`}
                     />
-                    <span>{item.label}</span>
+                    {!collapsed && (
+                      <span className="truncate tracking-[-0.01em]">
+                        {item.label}
+                      </span>
+                    )}
                   </span>
 
-                  {isActive ? (
-                    <ChevronRight className="h-4 w-4 text-soft-mint" />
+                  {!collapsed && isActive ? (
+                    <ChevronRight className="h-4 w-4 shrink-0 text-soft-mint" />
                   ) : null}
+
+                  {/* Floating Label Pill on Collapsed Hover / Focus */}
+                  {collapsed && (
+                    <span
+                      role="tooltip"
+                      className="pointer-events-none absolute left-full z-50 ml-3 flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-soft-mint/30 bg-deep-teal px-3 py-1.5 font-sans text-xs font-semibold text-warm-ivory opacity-0 shadow-lg transition-all duration-150 -translate-x-1 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="absolute -left-1 h-2 w-2 rotate-45 border-b border-l border-soft-mint/30 bg-deep-teal"
+                      />
+                      <span className="font-heading">{item.label}</span>
+                      {isActive && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-soft-mint" />
+                      )}
+                    </span>
+                  )}
                 </Link>
               );
             })}
@@ -346,9 +427,14 @@ const Sidebar = () => {
 
           {/* Secondary Navigation */}
           <div className="mt-4 space-y-1 border-t border-soft-mint/15 pt-3.5">
-            <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-pale-sage/55">
-              System
-            </p>
+            {!collapsed && (
+              <div className="mb-2 flex items-center gap-2 px-3">
+                <span className="h-1 w-1 rounded-full bg-pale-sage/45" />
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-pale-sage/60">
+                  System
+                </p>
+              </div>
+            )}
             {ACCOUNT_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = checkActive(item.href);
@@ -358,7 +444,10 @@ const Sidebar = () => {
                   key={item.href}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`group flex items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-150 ${
+                  aria-label={collapsed ? item.label : undefined}
+                  className={`group relative flex items-center rounded-xl py-2.5 text-sm font-medium transition-all duration-150 ${
+                    collapsed ? "justify-center px-0" : "gap-3 px-3.5"
+                  } ${
                     isActive
                       ? "bg-ocean-teal text-warm-ivory ring-1 ring-soft-mint/30"
                       : "text-pale-sage/80 hover:bg-ocean-teal/35 hover:text-warm-ivory"
@@ -371,7 +460,28 @@ const Sidebar = () => {
                         : "text-pale-sage/65 group-hover:text-soft-mint"
                     }`}
                   />
-                  <span>{item.label}</span>
+                  {!collapsed && (
+                    <span className="truncate tracking-[-0.01em]">
+                      {item.label}
+                    </span>
+                  )}
+
+                  {/* Floating Label Pill on Collapsed Hover / Focus */}
+                  {collapsed && (
+                    <span
+                      role="tooltip"
+                      className="pointer-events-none absolute left-full z-50 ml-3 flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-soft-mint/30 bg-deep-teal px-3 py-1.5 font-sans text-xs font-semibold text-warm-ivory opacity-0 shadow-lg transition-all duration-150 -translate-x-1 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="absolute -left-1 h-2 w-2 rotate-45 border-b border-l border-soft-mint/30 bg-deep-teal"
+                      />
+                      <span>{item.label}</span>
+                      {isActive && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-soft-mint" />
+                      )}
+                    </span>
+                  )}
                 </Link>
               );
             })}
@@ -379,29 +489,75 @@ const Sidebar = () => {
         </div>
 
         {/* Footer Account Block */}
-        <div className="shrink-0 border-t border-soft-mint/15 bg-ocean-teal/20 p-3">
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-soft-mint/15 bg-deep-teal/70 p-2">
-            <div className="flex min-w-0 items-center gap-2.5">
+        <div
+          className={`shrink-0 border-t border-soft-mint/15 bg-ocean-teal/20 ${
+            collapsed ? "p-2.5" : "p-3"
+          }`}
+        >
+          <div
+            className={`flex items-center rounded-xl border border-soft-mint/15 bg-deep-teal/70 p-2 ${
+              collapsed ? "flex-col gap-2" : "justify-between gap-2"
+            }`}
+          >
+            <div
+              className={`group relative flex min-w-0 items-center ${
+                collapsed ? "justify-center" : "gap-2.5"
+              }`}
+            >
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-soft-mint/20 font-heading text-xs font-bold text-soft-mint">
                 {getInitials(user?.businessName)}
               </div>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-warm-ivory">
-                  {user?.businessName || "User"}
-                </p>
-                <p className="truncate text-[11px] text-pale-sage/65">
-                  {maskEmail(user?.email)}
-                </p>
-              </div>
+              {!collapsed && (
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-warm-ivory">
+                    {user?.businessName || "User"}
+                  </p>
+                  <p className="truncate text-[11px] text-pale-sage/65">
+                    {maskEmail(user?.email)}
+                  </p>
+                </div>
+              )}
+
+              {collapsed && (
+                <div
+                  role="tooltip"
+                  className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-lg border border-soft-mint/30 bg-deep-teal px-3 py-2 text-left opacity-0 shadow-lg transition-all duration-150 -translate-x-1 group-hover:translate-x-0 group-hover:opacity-100"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1/2 -left-1 h-2 w-2 -translate-y-1/2 rotate-45 border-b border-l border-soft-mint/30 bg-deep-teal"
+                  />
+                  <p className="text-xs font-semibold text-warm-ivory">
+                    {user?.businessName || "User"}
+                  </p>
+                  <p className="text-[11px] text-pale-sage/70">
+                    {maskEmail(user?.email)}
+                  </p>
+                </div>
+              )}
             </div>
 
             <button
               type="button"
               aria-label="Sign out"
               onClick={handleLogout}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-pale-sage/75 transition-colors hover:bg-ocean-teal/50 hover:text-warm-ivory"
+              disabled={isLoggingOut}
+              className="group relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-pale-sage/75 transition-colors hover:bg-ocean-teal/50 hover:text-warm-ivory"
             >
               <LogOut className="h-4 w-4" />
+
+              {collapsed && (
+                <span
+                  role="tooltip"
+                  className="pointer-events-none absolute left-full z-50 ml-3 flex items-center whitespace-nowrap rounded-lg border border-soft-mint/30 bg-deep-teal px-2.5 py-1.5 font-sans text-xs font-semibold text-warm-ivory opacity-0 shadow-lg transition-all duration-150 -translate-x-1 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-1 h-2 w-2 rotate-45 border-b border-l border-soft-mint/30 bg-deep-teal"
+                  />
+                  Sign out
+                </span>
+              )}
             </button>
           </div>
         </div>

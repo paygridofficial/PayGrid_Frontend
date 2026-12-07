@@ -8,6 +8,7 @@ import { ForgotPasswordErrors } from "@/types/auth";
 import { validateForgotPasswordForm } from "@/validation/password";
 import { useForgotPasswordMutation } from "@/store/api/authApi";
 import { getApiErrorMessage } from "@/lib/errors";
+import { maskEmail } from "@/lib/maskEmail";
 
 const ForgotPassword = () => {
   const [forgotPassword, { isLoading: isSubmitting }] =
@@ -41,7 +42,7 @@ const ForgotPassword = () => {
       setErrors({
         form: getApiErrorMessage(
           err,
-          "We couldn't send the code right now. Please try again."
+          "We couldn't send the code right now. Please try again.",
         ),
       });
     }
@@ -72,15 +73,17 @@ const ForgotPassword = () => {
           </h1>
           <p className="mt-1.5 text-sm leading-relaxed text-charcoal/70">
             If an account exists for{" "}
-            <span className="font-semibold text-charcoal">{email.trim()}</span>,
-            you&apos;ll receive a verification code shortly.
+            <span className="font-semibold text-charcoal">
+              {maskEmail(email.trim())}
+            </span>
+            , you&apos;ll receive a verification code shortly.
           </p>
         </div>
 
         <div className="space-y-3">
           <Link
             href={`/auth/verify?email=${encodeURIComponent(
-              email.trim()
+              email.trim(),
             )}&flow=reset`}
             className="block rounded-2xl bg-deep-teal px-6 py-3 text-center text-sm font-medium text-warm-ivory shadow-sm transition-colors hover:bg-ocean-teal"
           >

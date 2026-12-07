@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import ButtonLink from "@/components/ui/ButtonLink";
+import OpenCreateRequestButton from "./OpenCreateRequestButton";
 import { formatNaira, formatShortDate } from "@/lib/format";
 import type { OverviewData } from "@/types/overview";
 import AttentionList from "./AttentionList";
@@ -41,13 +41,10 @@ export default function OverviewView({ data }: { data: OverviewData }) {
           </p>
         </div>
 
-        <ButtonLink
-          href="/dashboard/payment-requests/new"
-          className="w-full justify-center sm:w-auto"
-        >
-          <Plus aria-hidden="true" className="h-4 w-4" />
-          <span>Create payment request</span>
-        </ButtonLink>
+        <OpenCreateRequestButton
+          label="Create payment request"
+          className="w-full sm:w-auto"
+        />
       </header>
 
       {/* Verification Status Banner */}
@@ -76,7 +73,7 @@ export default function OverviewView({ data }: { data: OverviewData }) {
               </span>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2">
               <StatCard
                 id="stat-pending"
                 label="Pending payout"
@@ -100,12 +97,6 @@ export default function OverviewView({ data }: { data: OverviewData }) {
                 label="Paid out, last 30 days"
                 value={formatNaira(data.paidOut30d)}
                 caption="Sent to your bank account."
-              />
-              <StatCard
-                id="stat-awaiting"
-                label="Awaiting payment"
-                value={formatNaira(data.awaitingPaymentTotal)}
-                caption="Payment requests your buyers haven't paid yet."
               />
             </div>
           </section>

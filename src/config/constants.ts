@@ -12,6 +12,8 @@ export const VENDOR_STATUS_LABEL: Record<OrderStatus, string> = {
   released: "Paid out",
   disputed: "Payout paused",
   refunded: "Refunded",
+  cancelled: "Cancelled",
+  expired: "Expired",
 };
 
 export type StatusTone = "neutral" | "action" | "progress" | "done" | "alert";
@@ -25,4 +27,6 @@ export const STATUS_TONE: Record<OrderStatus, StatusTone> = {
   released: "done",
   disputed: "alert",
   refunded: "neutral",
+  cancelled: "neutral",
+  expired: "neutral",
 };

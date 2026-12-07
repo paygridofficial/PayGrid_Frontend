@@ -13,6 +13,7 @@ import {
 } from "@/store/api/authApi";
 import { getApiErrorMessage } from "@/lib/errors";
 import { OTP_LENGTH, validateOtp } from "@/validation/otp";
+import { maskEmail } from "@/lib/maskEmail";
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -71,7 +72,7 @@ const VerifyForm = () => {
         router.push(
           isResetFlow
             ? `/auth/reset-password?email=${encodeURIComponent(email)}`
-            : "/auth/login"
+            : "/auth/login",
         );
       }, 800);
     } catch (err) {
@@ -80,7 +81,7 @@ const VerifyForm = () => {
         title: "Verification failed",
         message: getApiErrorMessage(
           err,
-          "We couldn't verify that code. Please try again."
+          "We couldn't verify that code. Please try again.",
         ),
       });
     }
@@ -111,7 +112,7 @@ const VerifyForm = () => {
         title: "Couldn't resend code",
         message: getApiErrorMessage(
           err,
-          "We couldn't resend the code right now. Please try again."
+          "We couldn't resend the code right now. Please try again.",
         ),
       });
     }
@@ -161,7 +162,10 @@ const VerifyForm = () => {
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-charcoal/70">
           We sent a {OTP_LENGTH}-digit code to{" "}
-          <span className="font-semibold text-charcoal">{email}</span>.
+          <span className="font-semibold text-charcoal">
+            {maskEmail(email)}
+          </span>
+          .
         </p>
       </div>
 
