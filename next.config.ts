@@ -13,7 +13,9 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  
+  experimental: {
+    proxyTimeout: 120_000, // wait up to 2 minutes for a sleeping backend
+  },
   images: {
     remotePatterns: [
       {
@@ -24,10 +26,10 @@ const nextConfig: NextConfig = {
   },
 
   async rewrites() {
-  const target = process.env.API_PROXY_TARGET; // server-only: no NEXT_PUBLIC_
-  if (!target) return [];
-  return [{ source: "/api/:path*", destination: `${target}/:path*` }];
-},
+    const target = process.env.API_PROXY_TARGET; // server-only: no NEXT_PUBLIC_
+    if (!target) return [];
+    return [{ source: "/api/:path*", destination: `${target}/:path*` }];
+  },
 };
 
 export default nextConfig;

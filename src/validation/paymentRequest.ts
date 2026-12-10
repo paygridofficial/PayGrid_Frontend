@@ -9,6 +9,11 @@ export const PICTURE_RULES = {
   types: ["image/jpeg", "image/png", "image/webp"],
 };
 
+export const DURATION_RULES = {
+  minHours: 1,
+  maxHours: 720, // 30 days
+};
+
 export function validatePictureFiles(files: File[]): string | undefined {
   if (files.length > PICTURE_RULES.maxFiles)
     return `Add up to ${PICTURE_RULES.maxFiles} photos`;
@@ -39,6 +44,18 @@ export function validatePaymentRequest(
   const price = Number(v.unit_price);
   if (!Number.isInteger(price) || price < 1)
     errors.unit_price = "Enter a price in whole naira, at least #1";
+
+  const trimmedDuration = v.duration.trim();
+  const duration = Number(trimmedDuration);
+  if (
+    !trimmedDuration ||
+    !Number.isInteger(duration) ||
+    duration < DURATION_RULES.minHours
+  ) {
+    errors.duration = `Duration must be a whole number of at least ${DURATION_RULES.minHours} hour.`;
+  } else if (duration > DURATION_RULES.maxHours) {
+    errors.duration = `Duration cannot exceed ${DURATION_RULES.maxHours} hours.`;
+  }
 
   if (options.picturesRequired && v.pictures.length === 0)
     errors.pictures = "Add at least one photo";

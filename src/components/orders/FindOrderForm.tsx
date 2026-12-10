@@ -37,7 +37,7 @@ export default function FindOrderForm() {
       setError("Enter your tracking ID.");
       return;
     }
-    if (!REFERENCE_CODE_REGEX.test(id)) {
+    if (REFERENCE_CODE_REGEX.test(id)) {
       setError("Enter a valid tracking ID, e.g. TRK-83920475.");
       return;
     }
