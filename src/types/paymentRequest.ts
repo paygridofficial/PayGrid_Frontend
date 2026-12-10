@@ -6,6 +6,7 @@ export type CreatePaymentRequestInput = {
   quantity: number;
   unit_price: number;
   pictures: File[];
+  duration: number;
 };
 
 export type PaymentRequestFormValues = {
@@ -14,10 +15,11 @@ export type PaymentRequestFormValues = {
   quantity: string;
   unit_price: string;
   pictures: File[];
+  duration: string;
 };
 
 export type PaymentRequestErrors = Partial<
-  Record<"name" | "quantity" | "unit_price" | "pictures", string>
+  Record<"name" | "quantity" | "unit_price" | "pictures" | "duration", string>
 >;
 
 export type PaymentRequestStatus = OrderStatus;

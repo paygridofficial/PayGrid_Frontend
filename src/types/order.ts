@@ -47,12 +47,30 @@ export type TrackedDispute = {
   resolution?: TrackedDisputeResolution;
 };
 
+export type TrackedItem = {
+  description?: string;
+  quantity?: number;
+  unitPrice?: number; // whole naira
+  pictures: string[]; // image URLs
+};
+
+export type TrackedBuyer = {
+  name?: string;
+  email?: string;
+  phone?: string;
+};
+
 export type TrackedOrder = {
   reference: string;
+  trackingId?: string;
   itemName: string;
-  vendorName: string;
+  item?: TrackedItem;
+  buyer?: TrackedBuyer;
+  vendorName?: string; // the API does not always send it
   amount: number; // whole naira, same as the rest of the app
-  transactionDate: string; // ISO date-time
+  orderedAt?: string; // ISO date-time: when the order was placed
+  transactionDate: string; // ISO date-time: when payment was made
+  deliveryCode?: string;
   status: TrackedOrderStatus;
   events: TrackingEvent[];
   dispute?: TrackedDispute;
@@ -66,19 +84,44 @@ export type TrackOrderInput = { trackingId: string };
 // Step 2: POST /transactions/verify (returns the order; the code is then used up)
 export type VerifyTrackedOrderInput = { email: string; otp: string };
 
-// ASSUMED response shape: confirm against a real response and adjust.
+// The order the API returns after the code is verified.
 export type TrackedOrderApiResponse = {
   status: boolean;
-  message: string;
+  message?: string;
   data: {
-    reference: string;
-    itemName: string;
-    vendorName: string;
-    amount: number;
-    transactionDate: string;
-    status: string;
-    events: { type: string; occurredAt: string }[];
-    dispute?: { reference: string; reason: string; status: string };
+    _id?: string;
+    reference: string; // the order's transaction reference (PG-...)
+    trackingId?: string;
+    item: {
+      name: string;
+      description?: string;
+      quantity?: number;
+      unit_price?: number;
+      pictures?: { url: string; public_id?: string }[];
+    };
+    amount: number; // whole naira
+    currency?: string;
+    client_name?: string;
+    client_email?: string;
+    client_phone?: string;
+    delivery_code?: string;
+    transactionStatus: string; // "paid" | "shipped" | "delivered" | ...
+    createdAt: string;
+    paidAt?: string;
+    updatedAt?: string;
+    // Only used when the API sends them
+    shippedAt?: string;
+    deliveredAt?: string;
+    releasedAt?: string;
+    disputedAt?: string;
+    refundedAt?: string;
+    businessName?: string;
+    dispute?: {
+      id?: string;
+      reference?: string;
+      reason: string;
+      status: string;
+    };
   };
 };
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   Check,
-  CheckCircle2,
+  CircleCheck,
   Clock,
   PackageCheck,
   RotateCcw,
@@ -24,7 +24,7 @@ const STATUS_ICON: Record<TrackedOrderStatus, LucideIcon> = {
   held: ShieldCheck,
   shipped: Truck,
   delivered: PackageCheck,
-  released: CheckCircle2,
+  released: CircleCheck,
   disputed: Clock,
   refunded: RotateCcw,
 };
@@ -62,7 +62,9 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4 border-b border-charcoal/15 py-3.5 text-sm">
       <dt className="font-medium text-charcoal">{label}</dt>
-      <dd className="text-right font-medium text-charcoal">{value}</dd>
+      <dd className="min-w-0 text-right font-medium break-words text-charcoal">
+        {value}
+      </dd>
     </div>
   );
 }
@@ -79,6 +81,10 @@ export default function OrderTrackingView({
     Boolean(trackingId) &&
     !order.dispute &&
     DISPUTABLE_STATUSES.includes(order.status);
+
+  const pictures = order.item?.pictures ?? [];
+  const buyer = order.buyer;
+  const hasBuyer = Boolean(buyer?.name || buyer?.email || buyer?.phone);
 
   const banner = TRACKING_BANNER[order.status];
   const tone = TONE_CLASS[banner.tone];
@@ -143,6 +149,46 @@ export default function OrderTrackingView({
                 </p>
               </div>
             </div>
+          </section>
+
+          <section className={cardClass} aria-labelledby="item-details">
+            <h2
+              id="item-details"
+              className="text-base font-normal text-charcoal"
+            >
+              Item Details
+            </h2>
+
+            {pictures.length > 0 && (
+              <div className="mt-5 flex gap-3 overflow-x-auto">
+                {pictures.map((url) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={url}
+                    src={url}
+                    alt={order.itemName}
+                    loading="lazy"
+                    className="h-32 w-32 shrink-0 rounded-xl border border-charcoal/10 object-cover"
+                  />
+                ))}
+              </div>
+            )}
+
+            <dl className="mt-4">
+              <Row label="Item" value={order.itemName} />
+              {order.item?.description && (
+                <Row label="Description" value={order.item.description} />
+              )}
+              {order.item?.quantity !== undefined && (
+                <Row label="Quantity" value={String(order.item.quantity)} />
+              )}
+              {order.item?.unitPrice !== undefined && (
+                <Row
+                  label="Unit Price"
+                  value={formatNaira(order.item.unitPrice)}
+                />
+              )}
+            </dl>
           </section>
 
           <section className={cardClass} aria-labelledby="order-timeline">
@@ -210,13 +256,45 @@ export default function OrderTrackingView({
           </h2>
 
           <dl className="mt-4">
-            <Row label="Vendor" value={order.vendorName} />
+            {order.vendorName && <Row label="Vendor" value={order.vendorName} />}
             <Row label="Amount" value={formatNaira(order.amount)} />
+            {order.trackingId && (
+              <Row label="Tracking ID" value={order.trackingId} />
+            )}
+            {order.orderedAt && (
+              <Row
+                label="Order Date"
+                value={formatLongDate(order.orderedAt)}
+              />
+            )}
             <Row
-              label="Transaction Date"
-              value={formatLongDate(order.transactionDate)}
+              label="Payment Date"
+              value={`${formatLongDate(order.transactionDate)}, ${formatTime12h(order.transactionDate)}`}
             />
           </dl>
+
+          {hasBuyer && (
+            <div className="mt-8">
+              <p className="text-sm text-charcoal/60">Buyer details</p>
+              <dl className="mt-3">
+                {buyer?.name && <Row label="Name" value={buyer.name} />}
+                {buyer?.email && <Row label="Email" value={buyer.email} />}
+                {buyer?.phone && <Row label="Phone" value={buyer.phone} />}
+              </dl>
+            </div>
+          )}
+
+          {order.deliveryCode && (
+            <div className="mt-8 rounded-2xl bg-pale-sage/70 p-4 text-center">
+              <p className="text-sm text-charcoal/60">Delivery code</p>
+              <p className="mt-1 font-heading text-2xl font-bold tracking-[0.3em] text-ocean-teal">
+                {order.deliveryCode}
+              </p>
+              <p className="mt-1 text-xs text-charcoal/60">
+                Keep this code private.
+              </p>
+            </div>
+          )}
 
           {order.dispute && (
             <div className="mt-8">
