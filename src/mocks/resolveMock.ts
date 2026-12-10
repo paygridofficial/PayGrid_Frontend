@@ -67,6 +67,27 @@ const handlers: Record<string, MockHandler> = {
     return mockTrackedOrder();
   },
 
+  "POST /disputes": (req) => {
+    const body = req.body as FormData;
+    const now = new Date();
+    const respondBy = new Date(now.getTime() + 48 * 60 * 60 * 1000);
+    return {
+      status: true,
+      message:
+        "Dispute raised successfully. We have emailed you and the vendor.",
+      data: {
+        id: "6c2f4a10cdd2556aeb7381a9",
+        reference: String(body.get("reference") ?? ""),
+        status: "awaiting_vendor",
+        reason: String(body.get("reason") ?? "other"),
+        description: String(body.get("description") ?? ""),
+        evidence: [],
+        respondBy: respondBy.toISOString(),
+        createdAt: now.toISOString(),
+      },
+    };
+  },
+
   "PATCH /auth/password": (req) => {
     const body = req.body as { currentPassword?: string } | undefined;
     if (body?.currentPassword === "wrongpass") {

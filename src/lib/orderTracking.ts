@@ -1,4 +1,3 @@
-import { REFERENCE_CODE_REGEX } from "@/config/constants";
 import { normalizeOrderReference } from "@/validation/orderTracking";
 import type { TrackedOrder } from "@/types/order";
 
@@ -23,11 +22,11 @@ export function parseTrackedOrder(raw: string | null): TrackedOrder | null {
   }
 }
 
-/** Returns a clean reference like "PG-2519", or null if the value is not one. */
+/** Returns the cleaned tracking ID (trimmed, uppercase), or null if it's empty. */
 export function getValidReference(raw: string | null | undefined): string | null {
   if (!raw) return null;
   const normalized = normalizeOrderReference(raw);
-  return REFERENCE_CODE_REGEX.test(normalized) ? normalized : null;
+  return normalized || null;
 }
 
 export const trackStepUrl = (

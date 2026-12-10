@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import TrackStepShell from "./TrackStepShell";
 import { FormError, TrackButton, TrackField } from "./TrackField";
-import { REFERENCE_CODE_REGEX } from "@/config/constants";
 import { getApiErrorMessage } from "@/lib/errors";
 import { trackStepUrl } from "@/lib/orderTracking";
 import { useRequestTrackingCodeMutation } from "@/store/api/ordersApi";
@@ -35,10 +34,6 @@ export default function FindOrderForm() {
     const id = normalizeOrderReference(trackingId);
     if (!id) {
       setError("Enter your tracking ID.");
-      return;
-    }
-    if (!REFERENCE_CODE_REGEX.test(id)) {
-      setError("Enter a valid tracking ID, e.g. TRK-83920475.");
       return;
     }
 

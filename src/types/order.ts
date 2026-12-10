@@ -30,10 +30,21 @@ export type TrackingEvent = {
   occurredAt: string; // ISO date-time
 };
 
+export type TrackedDisputeResolution = {
+  outcomeLabel: string; // e.g. "Split"
+  refundAmount: number; // whole naira
+  reason: string;
+  resolvedAt: string; // ISO date-time
+};
+
 export type TrackedDispute = {
   reference: string;
   reason: string;
-  statusLabel: string; // e.g. "Under Review"
+  statusLabel: string; // e.g. "Awaiting Vendor"
+  description?: string;
+  respondBy?: string; // ISO date-time: when the vendor must reply by
+  createdAt?: string; // ISO date-time
+  resolution?: TrackedDisputeResolution;
 };
 
 export type TrackedOrder = {
@@ -69,4 +80,41 @@ export type TrackedOrderApiResponse = {
     events: { type: string; occurredAt: string }[];
     dispute?: { reference: string; reason: string; status: string };
   };
+};
+
+// POST /disputes (multipart/form-data, public route)
+export type CreateDisputeInput = {
+  reference: string; // the order's transaction reference (PG-...)
+  email: string; // the email used at payment
+  phone: string;
+  reason: string;
+  description: string;
+  photos: File[]; // up to 5, JPG/PNG/WebP, 5 MB each
+};
+
+export type DisputeApiResponse = {
+  status: boolean;
+  message: string;
+  data: {
+    id: string;
+    reference: string;
+    status: string;
+    reason: string;
+    description: string;
+    evidence?: string[];
+    respondBy: string;
+    createdAt: string;
+    resolution?: {
+      outcome: string;
+      refundAmount: number;
+      reason: string;
+      resolvedAt: string;
+      moneyMovement: string;
+    };
+  };
+};
+
+export type CreateDisputeResult = {
+  message: string;
+  dispute: TrackedDispute;
 };

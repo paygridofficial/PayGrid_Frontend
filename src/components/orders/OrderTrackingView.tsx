@@ -10,6 +10,7 @@ import {
   Truck,
   type LucideIcon,
 } from "lucide-react";
+import { DISPUTABLE_STATUSES } from "@/config/dispute";
 import {
   TRACKING_BANNER,
   TRACKING_EVENT_LABEL,
@@ -66,7 +67,19 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default function OrderTrackingView({ order }: { order: TrackedOrder }) {
+export default function OrderTrackingView({
+  order,
+  trackingId,
+}: {
+  order: TrackedOrder;
+  /** The tracking ID from the URL. Needed to link to the dispute page. */
+  trackingId?: string;
+}) {
+  const canDispute =
+    Boolean(trackingId) &&
+    !order.dispute &&
+    DISPUTABLE_STATUSES.includes(order.status);
+
   const banner = TRACKING_BANNER[order.status];
   const tone = TONE_CLASS[banner.tone];
   const StatusIcon = STATUS_ICON[order.status];
@@ -216,7 +229,45 @@ export default function OrderTrackingView({ order }: { order: TrackedOrder }) {
               <dl className="mt-3">
                 <Row label="Reason" value={order.dispute.reason} />
                 <Row label="Status" value={order.dispute.statusLabel} />
+                {order.dispute.respondBy && !order.dispute.resolution && (
+                  <Row
+                    label="Vendor must reply by"
+                    value={`${formatLongDate(order.dispute.respondBy)}, ${formatTime12h(order.dispute.respondBy)}`}
+                  />
+                )}
+                {order.dispute.resolution && (
+                  <>
+                    <Row
+                      label="Outcome"
+                      value={order.dispute.resolution.outcomeLabel}
+                    />
+                    <Row
+                      label="Refund"
+                      value={formatNaira(order.dispute.resolution.refundAmount)}
+                    />
+                  </>
+                )}
               </dl>
+              {order.dispute.resolution?.reason && (
+                <p className="mt-3 text-sm leading-relaxed text-charcoal/60">
+                  {order.dispute.resolution.reason}
+                </p>
+              )}
+            </div>
+          )}
+
+          {canDispute && (
+            <div className="mt-8">
+              <p className="text-sm leading-relaxed text-charcoal/60">
+                Something wrong with your order? Raise a dispute and we&apos;ll
+                pause the vendor&apos;s payout while we look into it.
+              </p>
+              <Link
+                href={`/orders/track/${encodeURIComponent(trackingId as string)}/dispute`}
+                className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-2xl border border-ocean-teal text-sm font-semibold text-ocean-teal transition-colors hover:bg-pale-sage/60 focus-visible:ring-2 focus-visible:ring-soft-mint focus-visible:outline-none"
+              >
+                Raise a dispute
+              </Link>
             </div>
           )}
 
