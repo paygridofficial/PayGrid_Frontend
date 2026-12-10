@@ -2,61 +2,55 @@ import type { TrackedOrderApiResponse } from "@/types/order";
 
 // /transactions/verify has no tracking ID in its body, so the mock remembers
 // the one sent to /transactions/track.
-let lastTrackingId = "TRK-10002519";
+let lastTrackingId = "PG-BDQ38P";
 export const rememberTrackingId = (id: string) => {
   lastTrackingId = id;
 };
 
-// The LAST DIGIT of the tracking ID picks the state:
-// 0-1 held, 2-3 shipped, 4-5 delivered, 6-7 released, 8 refunded, 9 disputed.
-// TRK-10002519 shows the disputed design.
+// If the tracking ID ends in a DIGIT, it picks the state:
+// 0-1 paid, 2-3 shipped, 4-5 delivered, 6-7 released, 8 refunded, 9 disputed.
+// Anything else (like PG-BDQ38P) is a paid order.
 export function mockTrackedOrder(): TrackedOrderApiResponse {
   const digit = Number(lastTrackingId.slice(-1));
-  const t0 = "2026-12-03T09:45:00Z";
-  const events = [
-    { type: "payment_verified", occurredAt: t0 },
-    { type: "payment_held", occurredAt: t0 },
-  ];
-  let status = "held";
-  let dispute: TrackedOrderApiResponse["data"]["dispute"];
+  const paidAt = "2026-12-03T09:45:00Z";
+
+  const data: TrackedOrderApiResponse["data"] = {
+    reference: `PG-${lastTrackingId.slice(-4)}`,
+    trackingId: lastTrackingId,
+    item: {
+      name: "Leather Laptop Bag",
+      description: "Mock order for development",
+      quantity: 1,
+      unit_price: 85500,
+    },
+    amount: 85500,
+    currency: "NGN",
+    client_name: "Okwoli Godwin",
+    client_email: "okwolig60@gmail.com",
+    client_phone: "+2348022174775",
+    delivery_code: "086141",
+    transactionStatus: "paid",
+    createdAt: "2026-12-03T09:44:00Z",
+    paidAt,
+    updatedAt: paidAt,
+  };
 
   if (digit >= 2 && digit <= 7) {
-    status = digit <= 3 ? "shipped" : digit <= 5 ? "delivered" : "released";
-    events.push({ type: "shipped", occurredAt: "2026-12-04T09:00:00Z" });
-    if (digit >= 4)
-      events.push({ type: "delivered", occurredAt: "2026-12-05T10:30:00Z" });
-    if (digit >= 6)
-      events.push({
-        type: "payment_released",
-        occurredAt: "2026-12-06T08:00:00Z",
-      });
+    data.transactionStatus =
+      digit <= 3 ? "shipped" : digit <= 5 ? "delivered" : "released";
+    data.shippedAt = "2026-12-04T09:00:00Z";
+    if (digit >= 4) data.deliveredAt = "2026-12-05T10:30:00Z";
+    if (digit >= 6) data.releasedAt = "2026-12-06T08:00:00Z";
   } else if (digit === 8 || digit === 9) {
-    events.push({
-      type: "dispute_submitted",
-      occurredAt: "2026-12-05T11:52:00Z",
-    });
-    dispute = {
+    data.disputedAt = "2026-12-05T11:52:00Z";
+    data.dispute = {
       reference: "DP-0412",
-      reason: "Item not delivered",
+      reason: "not_received",
       status: digit === 9 ? "under_review" : "resolved",
     };
-    status = digit === 9 ? "disputed" : "refunded";
-    if (digit === 8)
-      events.push({ type: "refunded", occurredAt: "2026-12-07T14:10:00Z" });
+    data.transactionStatus = digit === 9 ? "disputed" : "refunded";
+    if (digit === 8) data.refundedAt = "2026-12-07T14:10:00Z";
   }
 
-  return {
-    status: true,
-    message: "Order found.",
-    data: {
-      reference: `PG-${lastTrackingId.slice(-4)}`,
-      itemName: "Leather Laptop Bag",
-      vendorName: "House Of Lucera",
-      amount: 85500,
-      transactionDate: t0,
-      status,
-      events,
-      dispute,
-    },
-  };
+  return { status: true, message: "Order found.", data };
 }

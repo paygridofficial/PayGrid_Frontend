@@ -1,7 +1,10 @@
 import { baseApi } from "./baseApi";
-import { toTrackedOrder } from "@/mappers/order";
+import { toDisputeResult, toTrackedOrder } from "@/mappers/order";
 import type { ApiMessageResponse } from "@/types/auth";
 import type {
+  CreateDisputeInput,
+  CreateDisputeResult,
+  DisputeApiResponse,
   TrackedOrder,
   TrackedOrderApiResponse,
   TrackOrderInput,
@@ -21,8 +24,28 @@ export const ordersApi = baseApi.injectEndpoints({
       query: (body) => ({ url: "/transactions/verify", method: "POST", body }),
       transformResponse: (res: TrackedOrderApiResponse) => toTrackedOrder(res),
     }),
+
+    // Public route. multipart/form-data, so the browser sets the Content-Type
+    // (with its boundary) itself: do not set it by hand.
+    // Safe to repeat: a second submit returns the existing dispute.
+    createDispute: build.mutation<CreateDisputeResult, CreateDisputeInput>({
+      query: ({ photos, ...fields }) => {
+        const body = new FormData();
+        body.append("reference", fields.reference);
+        body.append("email", fields.email);
+        body.append("phone", fields.phone);
+        body.append("reason", fields.reason);
+        body.append("description", fields.description);
+        photos.forEach((photo) => body.append("photos", photo));
+        return { url: "/disputes", method: "POST", body };
+      },
+      transformResponse: (res: DisputeApiResponse) => toDisputeResult(res),
+    }),
   }),
 });
 
-export const { useRequestTrackingCodeMutation, useVerifyTrackedOrderMutation } =
-  ordersApi;
+export const {
+  useRequestTrackingCodeMutation,
+  useVerifyTrackedOrderMutation,
+  useCreateDisputeMutation,
+} = ordersApi;

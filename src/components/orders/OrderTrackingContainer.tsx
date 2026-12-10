@@ -30,5 +30,5 @@ export default function OrderTrackingContainer({
 
   if (!hydrated || !order) return <TrackLoader />;
 
-  return <OrderTrackingView order={order} />;
+  return <OrderTrackingView order={order} trackingId={reference} />;
 }
