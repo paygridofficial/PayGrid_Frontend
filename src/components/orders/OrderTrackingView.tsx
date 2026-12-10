@@ -21,7 +21,7 @@ import { formatLongDate, formatTime12h } from "@/lib/orderTracking";
 import type { TrackedOrder, TrackedOrderStatus } from "@/types/order";
 
 const STATUS_ICON: Record<TrackedOrderStatus, LucideIcon> = {
-  held: ShieldCheck,
+  paid: ShieldCheck,
   shipped: Truck,
   delivered: PackageCheck,
   released: CircleCheck,
@@ -55,8 +55,7 @@ const TONE_CLASS: Record<
   },
 };
 
-const cardClass =
-  "rounded-2xl border border-charcoal/10 bg-white p-5 sm:p-6";
+const cardClass = "rounded-2xl border border-charcoal/10 bg-white p-5 sm:p-6";
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
