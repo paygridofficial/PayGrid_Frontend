@@ -1,3 +1,4 @@
+import { mockTrackedOrder, rememberTrackingId } from "./trackedOrder";
 import type {
   FetchArgs,
   FetchBaseQueryError,
@@ -48,6 +49,23 @@ const handlers: Record<string, MockHandler> = {
     status: true,
     message: "Password reset successful.",
   }),
+
+  "POST /transactions/track": (req) => {
+    const body = req.body as { trackingId?: string } | undefined;
+    if (body?.trackingId) rememberTrackingId(body.trackingId);
+    return {
+      status: true,
+      message: "A verification code has been sent to the email used for this purchase.",
+    };
+  },
+
+  "POST /transactions/verify": (req) => {
+    const body = req.body as { otp?: string } | undefined;
+    if (body?.otp !== "123456") {
+      throw { status: 400, data: { message: "Invalid or expired code." } };
+    }
+    return mockTrackedOrder();
+  },
 
   "PATCH /auth/password": (req) => {
     const body = req.body as { currentPassword?: string } | undefined;

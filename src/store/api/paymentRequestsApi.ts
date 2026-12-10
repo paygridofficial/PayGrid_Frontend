@@ -1,13 +1,10 @@
 import { baseApi } from "./baseApi";
-import { mockPaymentRequests } from "@/mocks/paymentRequests";
 import type {
   CreatedPaymentLink,
   CreatePaymentRequestApiResponse,
   CreatePaymentRequestInput,
   PaymentRequest,
 } from "@/types/paymentRequest";
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const paymentRequestsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -29,6 +26,7 @@ export const paymentRequestsApi = baseApi.injectEndpoints({
         if (input.description) body.append("description", input.description);
         body.append("quantity", String(input.quantity));
         body.append("unit_price", String(input.unit_price));
+        if (input.duration) body.append("duration", String(input.duration));
         input.pictures.forEach((file) => body.append("pictures", file));
 
         return { url: "/transactions/links", method: "POST", body };

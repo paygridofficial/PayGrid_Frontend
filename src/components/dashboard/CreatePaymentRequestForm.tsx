@@ -23,7 +23,10 @@ const PICTURES_REQUIRED = true; // flip when he confirms photos are optional
 const FORM_EASE = [0.22, 1, 0.36, 1] as const;
 
 type Picture = { id: string; file: File; url: string };
-type FormErrors = PaymentRequestErrors & { form?: string };
+type FormErrors = PaymentRequestErrors & {
+  form?: string;
+  duration?: string;
+};
 
 function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -48,6 +51,7 @@ export default function CreatePaymentRequestForm({
     description: "",
     quantity: "1",
     unit_price: "",
+    duration: "",
   });
   const [pictures, setPictures] = useState<Picture[]>([]);
   const [isDragging, setIsDragging] = useState(false);
@@ -154,12 +158,15 @@ export default function CreatePaymentRequestForm({
       return;
     }
 
+    const parsedDuration = Number(values.duration);
+
     try {
       const result = await createRequest({
         name: values.name.trim(),
         description: values.description.trim() || undefined,
         quantity: Number(values.quantity),
         unit_price: Number(values.unit_price),
+        duration: Number.isFinite(parsedDuration) ? parsedDuration : 0,
         pictures: values.pictures,
       }).unwrap();
       pictures.forEach((p) => URL.revokeObjectURL(p.url));
@@ -227,7 +234,7 @@ export default function CreatePaymentRequestForm({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Input
           id="pr-quantity"
           name="quantity"
@@ -248,6 +255,17 @@ export default function CreatePaymentRequestForm({
           disabled={isLoading}
           onChange={(e) => setField("unit_price", e.target.value)}
           placeholder="45000"
+        />
+        <Input
+          id="pr-duration"
+          name="duration"
+          label="Duration (hours)"
+          inputMode="numeric"
+          value={form.duration}
+          error={errors.duration}
+          disabled={isLoading}
+          onChange={(e) => setField("duration", e.target.value)}
+          placeholder="24"
         />
       </div>
 
