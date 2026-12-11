@@ -1,4 +1,6 @@
 import type {
+  ConfirmDeliveryApiResponse,
+  ConfirmDeliveryResult,
   CreateDisputeResult,
   DisputeApiResponse,
   TrackedDispute,
@@ -166,4 +168,27 @@ export function applyDisputeToOrder(
     events: events.sort(byTime),
     dispute,
   };
+}
+
+/** POST /delivery/confirm response -> what the confirm page shows. */
+export function toConfirmDeliveryResult(
+  res: ConfirmDeliveryApiResponse,
+): ConfirmDeliveryResult {
+  return { message: res.message, amount: res.data.amount };
+}
+
+/**
+ * Marks the order the buyer has open as released, so the tracking page
+ * updates without fetching again (the verification code is single-use).
+ */
+export function applyDeliveryConfirmedToOrder(
+  order: TrackedOrder,
+  confirmedAt: string = new Date().toISOString(),
+): TrackedOrder {
+  const hasReleased = order.events.some((e) => e.type === "payment_released");
+  const events = hasReleased
+    ? order.events
+    : [...order.events, { type: "payment_released" as const, occurredAt: confirmedAt }];
+
+  return { ...order, status: "released", events: [...events].sort(byTime) };
 }

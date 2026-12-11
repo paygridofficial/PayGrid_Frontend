@@ -3,18 +3,23 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAppSelector } from "@/store/hooks/useSelector";
+import { ADMIN_HOME, isAdminRole } from "@/lib/roles";
 
 const TICK_ANGLES = [0, 90, 180, 270];
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const status = useAppSelector((state) => state.session.status);
+  const user = useAppSelector((state) => state.session.user);
+  const isAdmin = isAdminRole(user?.role);
 
   useEffect(() => {
     if (status === "unauthenticated") router.replace("/auth/login");
-  }, [status, router]);
+    // Admins have their own workspace, so they never stay in the vendor dashboard
+    else if (status === "authenticated" && isAdmin) router.replace(ADMIN_HOME);
+  }, [status, isAdmin, router]);
 
-  const isAuthenticated = status === "authenticated";
+  const isAuthenticated = status === "authenticated" && !isAdmin;
 
   return (
     <>

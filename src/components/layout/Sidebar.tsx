@@ -279,8 +279,8 @@ const Sidebar = () => {
             }`}
           >
             <Link
-              href="/home"
-              aria-label="Paygrid Home"
+              href="/dashboard"
+              aria-label="Paygrid Dashboard"
               className="group relative inline-flex items-center gap-2.5"
             >
               <svg
