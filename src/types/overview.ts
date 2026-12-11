@@ -5,6 +5,8 @@ export type DisputeStatus =
 
 export type TransactionStatus = "successful" | "failed" | "pending";
 
+export type VerificationState = "unverified" | "pending" | "verified";
+
 export type OrderStatus =
   | "awaiting_payment"
   | "paid"
@@ -15,6 +17,15 @@ export type OrderStatus =
   | "refunded"
   | "cancelled"
   | "expired";
+
+export interface OverviewOrder {
+  id: string;
+  buyerName: string;
+  item: string;
+  amount: number;
+  status: OrderStatus;
+  payoutDate?: string;
+}
 
 export interface OverviewWallet {
   _id: string;

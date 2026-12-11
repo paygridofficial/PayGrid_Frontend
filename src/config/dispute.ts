@@ -5,7 +5,7 @@ import type { TrackedOrderStatus } from "@/types/order";
  * (and inside the dispute window, which the API checks).
  */
 export const DISPUTABLE_STATUSES: TrackedOrderStatus[] = [
-  "held",
+  "paid",
   "shipped",
   "delivered",
 ];
