@@ -24,7 +24,7 @@ import { formatLongDate, formatTime12h } from "@/lib/orderTracking";
 import type { TrackedOrder, TrackedOrderStatus } from "@/types/order";
 
 const STATUS_ICON: Record<TrackedOrderStatus, LucideIcon> = {
-  held: ShieldCheck,
+  paid: ShieldCheck,
   shipped: Truck,
   delivered: PackageCheck,
   released: CircleCheck,
