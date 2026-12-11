@@ -7,7 +7,7 @@ export const DELIVERY_CODE_LENGTH = 6;
  * Released, disputed and refunded orders are refused.
  */
 export const CONFIRMABLE_STATUSES: TrackedOrderStatus[] = [
-  "held",
+  "paid",
   "shipped",
   "delivered",
 ];
