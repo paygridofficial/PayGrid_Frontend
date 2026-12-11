@@ -3,6 +3,8 @@
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import GuestGuard from "@/components/providers/GuestGuard";
 import PaygridLogo from "@/components/ui/PaygridLogo";
 
 interface AuthSlide {
@@ -71,6 +73,7 @@ const AuthLayout = ({
   imageAlt,
   slides = DEFAULT_SLIDES,
 }: AuthLayoutProps) => {
+  const pathname = usePathname();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const year = new Date().getFullYear();
@@ -115,7 +118,7 @@ const AuthLayout = ({
 
 
 
-  return (
+  const page = (
     <div className="min-h-dvh w-full bg-background font-sans text-charcoal lg:grid lg:h-dvh lg:grid-cols-2 lg:overflow-hidden">
           <aside className="relative hidden h-full w-full flex-col justify-between overflow-hidden bg-deep-teal px-10 py-8 text-warm-ivory lg:flex xl:px-14">
         <Image
@@ -263,6 +266,10 @@ const AuthLayout = ({
       </main>
     </div>
   );
+
+  // Change password is for signed-in users, so it is not guarded
+  if (pathname === "/auth/change-password") return page;
+  return <GuestGuard>{page}</GuestGuard>;
 };
 
 export default AuthLayout;

@@ -8,9 +8,11 @@ import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import { LoginErrors, LoginField, LoginPayload } from "@/types/auth";
 import { validateLoginForm } from "@/validation/register";
+import { pauseGuestRedirect } from "@/components/providers/GuestGuard";
 import PasswordToggleButton from "@/components/ui/PasswordToggleButton";
 import { useLoginMutation } from "@/store/api/authApi";
 import { getApiErrorMessage } from "@/lib/errors";
+import { homeFor, isAdminRole } from "@/lib/roles";
 
 const INITIAL_VALUES: LoginPayload = {
   email: "",
@@ -67,24 +69,28 @@ const Login = () => {
 
     setErrors({});
 
-        try {
+    pauseGuestRedirect(true);
+    try {
       const res = await login(formData).unwrap();
 
       // Unverified vendors go straight to the verification screen
-      const destination = res.user.isKycComplete
-        ? "/dashboard"
-        : "/dashboard/verification";
+      // Admins go to their own workspace
+      const destination = homeFor(res.user);
+      const needsVerification =
+        !isAdminRole(res.user.role) && !res.user.isKycComplete;
 
       setSuccessMessage(
-        res.user.isKycComplete
-          ? "Login successful"
-          : "Login successful. Let's finish verifying your account."
+        needsVerification
+          ? "Login successful. Let's finish verifying your account."
+          : "Login successful"
       );
 
       setTimeout(() => {
+        pauseGuestRedirect(false);
         router.push(destination);
       }, 3000);
     } catch (err) {
+      pauseGuestRedirect(false);
       setErrors({
         form: getApiErrorMessage(
           err,

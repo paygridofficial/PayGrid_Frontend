@@ -161,3 +161,24 @@ export type CreateDisputeResult = {
   message: string;
   dispute: TrackedDispute;
 };
+
+// POST /delivery/confirm (public route, irreversible)
+export type ConfirmDeliveryInput = {
+  reference: string; // the order's transaction reference (PG-...)
+  delivery_code: string; // the 6 digit code emailed after payment
+};
+
+export type ConfirmDeliveryApiResponse = {
+  status: boolean;
+  message: string;
+  data: {
+    reference: string;
+    transactionStatus: string; // "released"
+    amount: number;
+  };
+};
+
+export type ConfirmDeliveryResult = {
+  message: string;
+  amount: number;
+};

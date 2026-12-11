@@ -88,6 +88,22 @@ const handlers: Record<string, MockHandler> = {
     };
   },
 
+  "POST /delivery/confirm": (req) => {
+    const body = req.body as { reference?: string; delivery_code?: string };
+    if (body?.delivery_code !== "086141") {
+      throw { status: 400, data: { message: "Invalid delivery code." } };
+    }
+    return {
+      status: true,
+      message: "Delivery confirmed. Payment has been released to the vendor.",
+      data: {
+        reference: body.reference ?? "",
+        transactionStatus: "released",
+        amount: 85500,
+      },
+    };
+  },
+
   "PATCH /auth/password": (req) => {
     const body = req.body as { currentPassword?: string } | undefined;
     if (body?.currentPassword === "wrongpass") {
