@@ -5,6 +5,7 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import { getApiErrorMessage } from "@/lib/errors";
 import { isTrustedCheckoutUrl } from "@/lib/safeRedirect";
+import { saveBuyerEmail } from "@/lib/buyerEmail";
 import { useStartPaymentMutation } from "@/store/api/transactionsApi";
 import { validatePayForm } from "@/validation/pay";
 import { type PayFormErrors, type PayFormValues } from "@/types/buyer";
@@ -58,6 +59,9 @@ export default function PayForm({
         });
         return;
       }
+
+      // Remember the buyer's email so order tracking can use it later.
+      saveBuyerEmail(values.email);
 
       // Remember this attempt's reference so the return page can check it.
       try {
@@ -120,9 +124,9 @@ export default function PayForm({
       <Input
         id="pay-phone"
         name="phone_number"
-        type="texy"
+        type="tel"
         label="Phone number"
-        autoComplete="phone number"
+        autoComplete="tel"
         value={values.phone_number}
         error={errors.phone_number}
         disabled={busy || disabled}
