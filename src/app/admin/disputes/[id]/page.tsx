@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import AdminDisputeDetailContainer from "@/components/Admin/AdminDisputeDetailContainer";
 // import AdminLoader from "@/components/admin/AdminLoader";
+// import AdminLoader from "@/components/Admin/AdminLoader";
 import AdminLoader from "@/components/Admin/AdminLoader";
 
 export const metadata = {
