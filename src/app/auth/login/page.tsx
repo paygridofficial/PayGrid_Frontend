@@ -12,6 +12,7 @@ import { pauseGuestRedirect } from "@/components/providers/GuestGuard";
 import PasswordToggleButton from "@/components/ui/PasswordToggleButton";
 import { useLoginMutation } from "@/store/api/authApi";
 import { getApiErrorMessage } from "@/lib/errors";
+import { homeFor, isAdminRole } from "@/lib/roles";
 
 const INITIAL_VALUES: LoginPayload = {
   email: "",
@@ -73,14 +74,15 @@ const Login = () => {
       const res = await login(formData).unwrap();
 
       // Unverified vendors go straight to the verification screen
-      const destination = res.user.isKycComplete
-        ? "/dashboard"
-        : "/dashboard/verification";
+      // Admins go to their own workspace
+      const destination = homeFor(res.user);
+      const needsVerification =
+        !isAdminRole(res.user.role) && !res.user.isKycComplete;
 
       setSuccessMessage(
-        res.user.isKycComplete
-          ? "Login successful"
-          : "Login successful. Let's finish verifying your account."
+        needsVerification
+          ? "Login successful. Let's finish verifying your account."
+          : "Login successful"
       );
 
       setTimeout(() => {
