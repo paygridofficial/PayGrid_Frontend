@@ -47,6 +47,7 @@ export const transactionsApi = baseApi.injectEndpoints({
       ): PaymentStatusResult => ({
         reference: res.data.reference,
         paymentStatus: res.data.paymentStatus,
+        trackingId: res.data.trackingId,
       }),
     }),
 

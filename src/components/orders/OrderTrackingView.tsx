@@ -4,12 +4,15 @@ import {
   Check,
   CircleCheck,
   Clock,
+  Info,
   PackageCheck,
   RotateCcw,
   ShieldCheck,
   Truck,
   type LucideIcon,
 } from "lucide-react";
+import CopyButton from "./CopyButton";
+import { CONFIRMABLE_STATUSES } from "@/config/delivery";
 import { DISPUTABLE_STATUSES } from "@/config/dispute";
 import {
   TRACKING_BANNER,
@@ -55,7 +58,8 @@ const TONE_CLASS: Record<
   },
 };
 
-const cardClass = "rounded-2xl border border-charcoal/10 bg-white p-5 sm:p-6";
+const cardClass =
+  "rounded-2xl border border-charcoal/10 bg-white p-5 sm:p-6";
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -73,13 +77,22 @@ export default function OrderTrackingView({
   trackingId,
 }: {
   order: TrackedOrder;
-  /** The tracking ID from the URL. Needed to link to the dispute page. */
+  /** The tracking ID from the URL. Needed to link to the dispute and confirm pages. */
   trackingId?: string;
 }) {
   const canDispute =
     Boolean(trackingId) &&
     !order.dispute &&
     DISPUTABLE_STATUSES.includes(order.status);
+
+  const canConfirm =
+    Boolean(trackingId) &&
+    !order.dispute &&
+    CONFIRMABLE_STATUSES.includes(order.status);
+
+  // The delivery code is only useful until the payment is released.
+  const showDeliveryCode =
+    Boolean(order.deliveryCode) && CONFIRMABLE_STATUSES.includes(order.status);
 
   const pictures = order.item?.pictures ?? [];
   const buyer = order.buyer;
@@ -282,13 +295,17 @@ export default function OrderTrackingView({
             </div>
           )}
 
-          {order.deliveryCode && (
+          {showDeliveryCode && (
             <div className="mt-8 rounded-2xl bg-pale-sage/70 p-4 text-center">
               <p className="text-sm text-charcoal/60">Delivery code</p>
               <p className="mt-1 font-heading text-2xl font-bold tracking-[0.3em] text-ocean-teal">
                 {order.deliveryCode}
               </p>
-              <p className="mt-1 text-xs text-charcoal/60">
+              <CopyButton
+                value={order.deliveryCode as string}
+                label="delivery code"
+              />
+              <p className="mt-2 text-xs text-charcoal/60">
                 Keep this code private.
               </p>
             </div>
@@ -332,18 +349,52 @@ export default function OrderTrackingView({
             </div>
           )}
 
-          {canDispute && (
-            <div className="mt-8">
-              <p className="text-sm leading-relaxed text-charcoal/60">
-                Something wrong with your order? Raise a dispute and we&apos;ll
-                pause the vendor&apos;s payout while we look into it.
-              </p>
-              <Link
-                href={`/orders/track/${encodeURIComponent(trackingId as string)}/dispute`}
-                className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-2xl border border-ocean-teal text-sm font-semibold text-ocean-teal transition-colors hover:bg-pale-sage/60 focus-visible:ring-2 focus-visible:ring-soft-mint focus-visible:outline-none"
-              >
-                Raise a dispute
-              </Link>
+          {(canConfirm || canDispute) && (
+            <div className="mt-8 space-y-8">
+              {canConfirm && (
+                <div>
+                  <p className="text-sm leading-relaxed text-charcoal/60">
+                    Received your order and happy with it? Confirm delivery to
+                    release your payment to the vendor.
+                  </p>
+                  <div
+                    role="note"
+                    className="mt-3 flex items-start gap-2.5 rounded-xl border border-warning/25 bg-warning-soft/60 px-3.5 py-3 text-xs leading-relaxed text-charcoal/80"
+                  >
+                    <Info
+                      className="mt-0.5 h-4 w-4 shrink-0 text-warning"
+                      aria-hidden="true"
+                    />
+                    <p>
+                      {showDeliveryCode
+                        ? "Before you continue, copy your delivery code from the box above, or find it in the payment confirmation email we sent you. You will need it on the next screen."
+                        : "Before you continue, find your delivery code in the payment confirmation email we sent you. You will need it on the next screen."}
+                    </p>
+                  </div>
+                  <Link
+                    href={`/orders/track/${encodeURIComponent(trackingId as string)}/confirm`}
+                    className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-2xl bg-deep-teal text-sm font-semibold text-white transition-colors hover:bg-ocean-teal focus-visible:ring-2 focus-visible:ring-soft-mint focus-visible:ring-offset-2 focus-visible:outline-none"
+                  >
+                    Confirm delivery
+                  </Link>
+                </div>
+              )}
+
+              {canDispute && (
+                <div>
+                  <p className="text-sm leading-relaxed text-charcoal/60">
+                    Something wrong with your order? Raise a dispute and
+                    we&apos;ll pause the vendor&apos;s payout while we look into
+                    it.
+                  </p>
+                  <Link
+                    href={`/orders/track/${encodeURIComponent(trackingId as string)}/dispute`}
+                    className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-2xl border border-ocean-teal text-sm font-semibold text-ocean-teal transition-colors hover:bg-pale-sage/60 focus-visible:ring-2 focus-visible:ring-soft-mint focus-visible:outline-none"
+                  >
+                    Raise a dispute
+                  </Link>
+                </div>
+              )}
             </div>
           )}
 
