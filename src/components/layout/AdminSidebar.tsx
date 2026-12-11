@@ -35,10 +35,26 @@ function LogoMark() {
       className="shrink-0 transition-transform duration-200 group-hover:scale-105"
       aria-hidden="true"
     >
-      <path d="M3 5.5C3 4.67157 3.67157 4 4.5 4H12.5V12.5H3V5.5Z" className="fill-soft-mint stroke-soft-mint" strokeWidth="1.2" />
-      <path d="M15.5 3.5L24.5 2C25.0523 1.90795 25.5 2.33379 25.5 2.89375V12.5H15.5V3.5Z" className="fill-warm-ivory/15 stroke-pale-sage" strokeWidth="1.2" />
-      <path d="M3 15.5H12.5V24L4 25.5C3.44772 25.5921 3 25.1662 3 24.6062V15.5Z" className="fill-warm-ivory/15 stroke-pale-sage" strokeWidth="1.2" />
-      <path d="M15.5 15.5H25.5V22.5C25.5 23.3284 24.8284 24 24 24H15.5V15.5Z" className="fill-pale-sage stroke-pale-sage" strokeWidth="1.2" />
+      <path
+        d="M3 5.5C3 4.67157 3.67157 4 4.5 4H12.5V12.5H3V5.5Z"
+        className="fill-soft-mint stroke-soft-mint"
+        strokeWidth="1.2"
+      />
+      <path
+        d="M15.5 3.5L24.5 2C25.0523 1.90795 25.5 2.33379 25.5 2.89375V12.5H15.5V3.5Z"
+        className="fill-warm-ivory/15 stroke-pale-sage"
+        strokeWidth="1.2"
+      />
+      <path
+        d="M3 15.5H12.5V24L4 25.5C3.44772 25.5921 3 25.1662 3 24.6062V15.5Z"
+        className="fill-warm-ivory/15 stroke-pale-sage"
+        strokeWidth="1.2"
+      />
+      <path
+        d="M15.5 15.5H25.5V22.5C25.5 23.3284 24.8284 24 24 24H15.5V15.5Z"
+        className="fill-pale-sage stroke-pale-sage"
+        strokeWidth="1.2"
+      />
     </svg>
   );
 }
@@ -81,11 +97,16 @@ const AdminSidebar = () => {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-medium transition-colors ${
-                active ? "text-soft-mint" : "text-pale-sage/65 hover:text-warm-ivory"
+                active
+                  ? "text-soft-mint"
+                  : "text-pale-sage/65 hover:text-warm-ivory"
               }`}
             >
               {active && (
-                <span aria-hidden="true" className="absolute top-0.5 h-0.5 w-7 rounded-full bg-soft-mint" />
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0.5 h-0.5 w-7 rounded-full bg-soft-mint"
+                />
               )}
               <Icon className="h-4 w-4 shrink-0" />
               <span className="truncate leading-none">{item.label}</span>
@@ -111,9 +132,13 @@ const AdminSidebar = () => {
           collapsed ? "w-20" : "w-68"
         }`}
       >
-        <div className={`flex min-h-0 flex-1 flex-col py-4 ${collapsed ? "overflow-visible px-2.5" : "overflow-y-auto px-4"}`}>
+        <div
+          className={`flex min-h-0 flex-1 flex-col py-4 ${collapsed ? "overflow-visible px-2.5" : "overflow-y-auto px-4"}`}
+        >
           {/* Brand + collapse toggle */}
-          <div className={`mb-5 flex shrink-0 items-center ${collapsed ? "flex-col gap-3 px-0" : "justify-between px-2"}`}>
+          <div
+            className={`mb-5 flex shrink-0 items-center ${collapsed ? "flex-col gap-3 px-0" : "justify-between px-2"}`}
+          >
             <Link
               href="/admin/disputes"
               aria-label="Paygrid Admin"
@@ -173,14 +198,20 @@ const AdminSidebar = () => {
                       : "text-pale-sage/80 hover:bg-ocean-teal/35 hover:text-warm-ivory"
                   }`}
                 >
-                  <span className={`flex items-center ${collapsed ? "justify-center" : "gap-3"}`}>
+                  <span
+                    className={`flex items-center ${collapsed ? "justify-center" : "gap-3"}`}
+                  >
                     <Icon
                       className={`h-4 w-4 shrink-0 transition-colors ${
-                        isActive ? "text-soft-mint" : "text-pale-sage/65 group-hover:text-soft-mint"
+                        isActive
+                          ? "text-soft-mint"
+                          : "text-pale-sage/65 group-hover:text-soft-mint"
                       }`}
                     />
                     {!collapsed && (
-                      <span className="truncate tracking-[-0.01em]">{item.label}</span>
+                      <span className="truncate tracking-[-0.01em]">
+                        {item.label}
+                      </span>
                     )}
                   </span>
                   {!collapsed && isActive ? (
@@ -202,16 +233,22 @@ const AdminSidebar = () => {
         </div>
 
         {/* Footer account block */}
-        <div className={`shrink-0 border-t border-soft-mint/15 bg-ocean-teal/20 ${collapsed ? "p-2.5" : "p-3"}`}>
-          <div className={`flex items-center rounded-xl border border-soft-mint/15 bg-deep-teal/70 p-2 ${collapsed ? "flex-col gap-2" : "justify-between gap-2"}`}>
-            <div className={`flex min-w-0 items-center ${collapsed ? "justify-center" : "gap-2.5"}`}>
+        <div
+          className={`shrink-0 border-t border-soft-mint/15 bg-ocean-teal/20 ${collapsed ? "p-2.5" : "p-3"}`}
+        >
+          <div
+            className={`flex items-center rounded-xl border border-soft-mint/15 bg-deep-teal/70 p-2 ${collapsed ? "flex-col gap-2" : "justify-between gap-2"}`}
+          >
+            <div
+              className={`flex min-w-0 items-center ${collapsed ? "justify-center" : "gap-2.5"}`}
+            >
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-soft-mint/20 font-heading text-xs font-bold text-soft-mint">
-                {getInitials(user?.businessName)}
+                {getInitials(user?.name)}
               </div>
               {!collapsed && (
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-warm-ivory">
-                    {user?.businessName || "Admin"}
+                    {user?.name || "Admin"}
                   </p>
                   <p className="truncate text-[11px] text-pale-sage/65">
                     {maskEmail(user?.email)}
