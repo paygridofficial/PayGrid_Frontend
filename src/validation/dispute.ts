@@ -42,7 +42,8 @@ export function validateDispute(values: DisputeFormValues): DisputeFormErrors {
   if (!description) {
     errors.description = "Tell us what went wrong.";
   } else if (description.length < 10) {
-    errors.description = "Please add a little more detail (at least 10 characters).";
+    errors.description =
+      "Please add a little more detail (at least 10 characters).";
   }
 
   return errors;
@@ -73,4 +74,15 @@ export function addPhotos(
   }
 
   return { photos, error };
+}
+
+export type ReplyErrors = { message?: string };
+
+export function validateReply(message: string): ReplyErrors {
+  const text = message.trim();
+  if (text.length < 10) return { message: "Write at least 10 characters." };
+  if (text.length > 1000)
+    return { message: "Keep your reply under 1000 characters." };
+
+  return {};
 }

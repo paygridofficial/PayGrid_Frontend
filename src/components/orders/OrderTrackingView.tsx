@@ -24,7 +24,7 @@ import { formatLongDate, formatTime12h } from "@/lib/orderTracking";
 import type { TrackedOrder, TrackedOrderStatus } from "@/types/order";
 
 const STATUS_ICON: Record<TrackedOrderStatus, LucideIcon> = {
-  held: ShieldCheck,
+  paid: ShieldCheck,
   shipped: Truck,
   delivered: PackageCheck,
   released: CircleCheck,
@@ -65,7 +65,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4 border-b border-charcoal/15 py-3.5 text-sm">
       <dt className="font-medium text-charcoal">{label}</dt>
-      <dd className="min-w-0 text-right font-medium break-words text-charcoal">
+      <dd className="min-w-0 text-right font-medium wrap-break-word text-charcoal">
         {value}
       </dd>
     </div>
@@ -84,6 +84,17 @@ export default function OrderTrackingView({
     Boolean(trackingId) &&
     !order.dispute &&
     DISPUTABLE_STATUSES.includes(order.status);
+    console.log(order.deliveryCode)
+
+  const canConfirm =
+    Boolean(trackingId) &&
+    !order.dispute &&
+    CONFIRMABLE_STATUSES.includes(order.status);
+
+  // The delivery code is only useful until the payment is released.
+  const showDeliveryCode =
+    Boolean(order.deliveryCode) && CONFIRMABLE_STATUSES.includes(order.status);
+    console.log(CONFIRMABLE_STATUSES)
 
   const canConfirm =
     Boolean(trackingId) &&
@@ -268,16 +279,15 @@ export default function OrderTrackingView({
           </h2>
 
           <dl className="mt-4">
-            {order.vendorName && <Row label="Vendor" value={order.vendorName} />}
+            {order.vendorName && (
+              <Row label="Vendor" value={order.vendorName} />
+            )}
             <Row label="Amount" value={formatNaira(order.amount)} />
             {order.trackingId && (
               <Row label="Tracking ID" value={order.trackingId} />
             )}
             {order.orderedAt && (
-              <Row
-                label="Order Date"
-                value={formatLongDate(order.orderedAt)}
-              />
+              <Row label="Order Date" value={formatLongDate(order.orderedAt)} />
             )}
             <Row
               label="Payment Date"

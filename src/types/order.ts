@@ -7,23 +7,6 @@ export interface OrderTrackingErrors {
 }
 
 /** What a buyer sees. Unknown values from the API fall back safely in the mapper. */
-export type TrackedOrderStatus =
-  | "held"
-  | "shipped"
-  | "delivered"
-  | "released"
-  | "disputed"
-  | "refunded";
-
-export type TrackingEventType =
-  | "payment_verified"
-  | "payment_held"
-  | "shipped"
-  | "delivered"
-  | "payment_released"
-  | "dispute_submitted"
-  | "dispute_resolved"
-  | "refunded";
 
 export type TrackingEvent = {
   type: TrackingEventType;
@@ -182,3 +165,39 @@ export type ConfirmDeliveryResult = {
   message: string;
   amount: number;
 };
+export type TrackedOrderStatus =
+  "paid" | "shipped" | "delivered" | "released" | "disputed" | "refunded";
+
+export type TrackingEventType =
+  | "payment_verified"
+  // | "payment_held"
+  | "shipped"
+  | "delivered"
+  | "payment_released"
+  | "dispute_submitted"
+  | "dispute_resolved"
+  | "refunded";
+
+export interface Order {
+  _id: string;
+  orderReference: string;
+  customer: {
+    name: string;
+    email: string;
+  };
+  amount: number;
+  paymentStatus: "pending" | "paid" | "failed" | "disputed";
+  expectedDeliveryDate?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OrdersResponse {
+  message: string;
+  data: Order[];
+}
+
+export interface OrderResponse {
+  message: string;
+  data: Order;
+}

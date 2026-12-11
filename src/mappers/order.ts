@@ -10,11 +10,13 @@ import type {
   TrackingEvent,
   TrackingEventType,
 } from "@/types/order";
+import { OrderStatus } from "@/types/overview";
+import { ApiOrder, VendorOrder } from "@/types/vendorOrder";
 
 // API transactionStatus -> what the buyer sees. "paid" means PayGrid is holding the money.
 const STATUS_MAP: Record<string, TrackedOrderStatus> = {
-  paid: "held",
-  held: "held",
+  paid: "paid",
+  // held: "held",
   shipped: "shipped",
   delivered: "delivered",
   released: "released",
@@ -55,7 +57,7 @@ export function toTrackedOrder(res: TrackedOrderApiResponse): TrackedOrder {
   // The API sends no event list, so the timeline is built from the dates it does send.
   const events: TrackingEvent[] = [
     { type: "payment_verified", occurredAt: paidAt },
-    { type: "payment_held", occurredAt: paidAt },
+    // { type: "payment_held", occurredAt: paidAt },
   ];
 
   const dated: [TrackingEventType, string | undefined][] = [
@@ -191,4 +193,49 @@ export function applyDeliveryConfirmedToOrder(
     : [...order.events, { type: "payment_released" as const, occurredAt: confirmedAt }];
 
   return { ...order, status: "released", events: [...events].sort(byTime) };
+<<<<<<< HEAD
 }
+=======
+}
+
+const KNOWN: string[] = [
+  "awaiting_payment",
+  "paid",
+  "shipped",
+  "delivered",
+  "released",
+  "disputed",
+  "refunded",
+  "cancelled",
+  "expired",
+];
+
+const ALIASES: Record<string, OrderStatus> = { pending: "awaiting_payment" };
+
+// An unrecognised value is shown as "awaiting payment", never as paid, so the
+// app can never claim money arrived when it is not sure.
+export function toOrderStatus(raw: string | undefined | null): OrderStatus {
+  const value = (raw ?? "").trim().toLowerCase();
+  if (KNOWN.includes(value)) return value as OrderStatus;
+  return ALIASES[value] ?? "awaiting_payment";
+}
+
+export function toVendorOrder(api: ApiOrder): VendorOrder {
+  return {
+    id: api._id,
+    reference: api.reference,
+    trackingId: api.trackingId,
+    itemName: api.item.name,
+    quantity: api.item.quantity,
+    amount: api.amount,
+    buyerName: api.client_name,
+    picture: api.item.pictures[0]?.url ?? null,
+    status: toOrderStatus(api.transactionStatus),
+    deliveryDays: api.duration ?? null,
+    autoReleaseAt: api.autoReleaseAt ?? null,
+    paidAt: api.paidAt ?? null,
+    shippedAt: api.shippedAt ?? null,
+    createdAt: api.createdAt,
+  };
+}
+>>>>>>> 28c653eabd517781166860376d958b0fc218e52b

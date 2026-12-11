@@ -259,7 +259,7 @@ export default function CreatePaymentRequestForm({
         <Input
           id="pr-duration"
           name="duration"
-          label="Duration (hours)"
+          label="Duration (days)"
           inputMode="numeric"
           value={form.duration}
           error={errors.duration}
