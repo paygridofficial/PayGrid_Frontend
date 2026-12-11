@@ -193,9 +193,6 @@ export function applyDeliveryConfirmedToOrder(
     : [...order.events, { type: "payment_released" as const, occurredAt: confirmedAt }];
 
   return { ...order, status: "released", events: [...events].sort(byTime) };
-<<<<<<< HEAD
-}
-=======
 }
 
 const KNOWN: string[] = [
@@ -238,4 +235,3 @@ export function toVendorOrder(api: ApiOrder): VendorOrder {
     createdAt: api.createdAt,
   };
 }
->>>>>>> 28c653eabd517781166860376d958b0fc218e52b
