@@ -99,7 +99,6 @@ const Login = () => {
       }, 3000);
     } catch (err) {
       pauseGuestRedirect(false);
-
       setErrors({
         form: getApiErrorMessage(
           err,

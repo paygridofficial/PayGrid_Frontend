@@ -1,4 +1,4 @@
-import AdminDisputesContainer from "@/components/Admin/AdminDisputesContainer";
+import AdminDisputesContainer from "@/components/admin/AdminDisputesContainer";
 
 export const metadata = { title: "Disputes | Paygrid Admin" };
 
