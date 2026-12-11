@@ -1,29 +1,36 @@
 import type {
+  CreateDisputeResult,
+  DisputeApiResponse,
+  TrackedDispute,
   TrackedOrder,
   TrackedOrderApiResponse,
   TrackedOrderStatus,
   TrackingEvent,
   TrackingEventType,
 } from "@/types/order";
+import { OrderStatus } from "@/types/overview";
+import { ApiOrder, VendorOrder } from "@/types/vendorOrder";
 
-const STATUSES: string[] = [
-  "paid",
-  "shipped",
-  "delivered",
-  "released",
-  "disputed",
-  "refunded",
-] satisfies TrackedOrderStatus[];
+// API transactionStatus -> what the buyer sees. "paid" means PayGrid is holding the money.
+const STATUS_MAP: Record<string, TrackedOrderStatus> = {
+  paid: "paid",
+  // held: "held",
+  shipped: "shipped",
+  delivered: "delivered",
+  released: "released",
+  completed: "released",
+  disputed: "disputed",
+  refunded: "refunded",
+};
 
-const EVENT_TYPES: string[] = [
-  "payment_verified",
-  "shipped",
-  "delivered",
-  "payment_released",
-  "dispute_submitted",
-  "dispute_resolved",
-  "refunded",
-] satisfies TrackingEventType[];
+// The timeline step that marks each status.
+const STATUS_EVENT: Partial<Record<TrackedOrderStatus, TrackingEventType>> = {
+  shipped: "shipped",
+  delivered: "delivered",
+  released: "payment_released",
+  disputed: "dispute_submitted",
+  refunded: "refunded",
+};
 
 function humanize(value: string): string {
   return value
@@ -33,43 +40,135 @@ function humanize(value: string): string {
     .join(" ");
 }
 
+const byTime = (a: TrackingEvent, b: TrackingEvent) =>
+  new Date(a.occurredAt).getTime() - new Date(b.occurredAt).getTime();
+
 export function toTrackedOrder(res: TrackedOrderApiResponse): TrackedOrder {
   const { data } = res;
 
-  const events: TrackingEvent[] = data.events
-    .filter((e) => EVENT_TYPES.includes(e.type))
-    .map((e) => ({
-      type: e.type as TrackingEventType,
-      occurredAt: e.occurredAt,
-    }))
-    .sort(
-      (a, b) =>
-        new Date(a.occurredAt).getTime() - new Date(b.occurredAt).getTime(),
-    );
+  // An unrecognised status is shown as "held": nothing is claimed as released.
+  const status: TrackedOrderStatus =
+    STATUS_MAP[String(data.transactionStatus ?? "").toLowerCase()] ?? "held";
+
+  const paidAt = data.paidAt ?? data.createdAt;
+
+  // The API sends no event list, so the timeline is built from the dates it does send.
+  const events: TrackingEvent[] = [
+    { type: "payment_verified", occurredAt: paidAt },
+    // { type: "payment_held", occurredAt: paidAt },
+  ];
+
+  const dated: [TrackingEventType, string | undefined][] = [
+    ["shipped", data.shippedAt],
+    ["delivered", data.deliveredAt],
+    ["payment_released", data.releasedAt],
+    ["dispute_submitted", data.disputedAt],
+    ["refunded", data.refundedAt],
+  ];
+  for (const [type, occurredAt] of dated) {
+    if (occurredAt) events.push({ type, occurredAt });
+  }
+
+  // The current status always gets a step. Without its own date, use the last update.
+  const current = STATUS_EVENT[status];
+  if (current && !events.some((e) => e.type === current)) {
+    events.push({ type: current, occurredAt: data.updatedAt ?? paidAt });
+  }
 
   return {
     reference: data.reference,
-    itemName: data.itemName,
-    vendorName: data.vendorName,
+    trackingId: data.trackingId,
+    itemName: data.item?.name ?? "Your order",
+    item: {
+      description: data.item?.description,
+      quantity: data.item?.quantity,
+      unitPrice: data.item?.unit_price,
+      pictures: (data.item?.pictures ?? [])
+        .map((picture) => picture.url)
+        .filter(Boolean),
+    },
+    buyer: {
+      name: data.client_name,
+      email: data.client_email,
+      phone: data.client_phone,
+    },
+    vendorName: data.businessName,
     amount: data.amount,
-    transactionDate: data.transactionDate,
-    // An unrecognised status is shown as "held": nothing is claimed as released.
-    status: STATUSES.includes(data.status)
-      ? (data.status as TrackedOrderStatus)
-      : "paid",
-    events,
+    orderedAt: data.createdAt,
+    transactionDate: paidAt,
+    deliveryCode: data.delivery_code,
+    status,
+    events: events.sort(byTime),
     dispute: data.dispute
       ? {
-          reference: data.dispute.reference,
-          reason: data.dispute.reason,
+          reference:
+            data.dispute.reference ??
+            (data.dispute.id
+              ? `DP-${data.dispute.id.slice(-6).toUpperCase()}`
+              : "—"),
+          reason: humanize(data.dispute.reason),
           statusLabel: humanize(data.dispute.status),
         }
       : undefined,
   };
 }
 
-import type { OrderStatus } from "@/types/overview";
-import type { ApiOrder, VendorOrder } from "@/types/vendorOrder";
+/** POST /disputes response -> what the tracking page shows. */
+export function toDisputeResult(res: DisputeApiResponse): CreateDisputeResult {
+  const { data } = res;
+
+  const dispute: TrackedDispute = {
+    // Short, readable id for the buyer, e.g. "DP-81A9F2"
+    reference: `DP-${data.id.slice(-6).toUpperCase()}`,
+    reason: humanize(data.reason),
+    statusLabel: humanize(data.status),
+    description: data.description,
+    respondBy: data.respondBy,
+    createdAt: data.createdAt,
+    resolution: data.resolution
+      ? {
+          outcomeLabel: humanize(data.resolution.outcome),
+          refundAmount: data.resolution.refundAmount,
+          reason: data.resolution.reason,
+          resolvedAt: data.resolution.resolvedAt,
+        }
+      : undefined,
+  };
+
+  return { message: res.message, dispute };
+}
+
+/**
+ * Puts a freshly raised dispute onto the order the buyer already has open,
+ * so the tracking page updates without fetching again (the code is single-use).
+ */
+export function applyDisputeToOrder(
+  order: TrackedOrder,
+  dispute: TrackedDispute,
+): TrackedOrder {
+  const events = [...order.events];
+  const has = (type: TrackingEventType) => events.some((e) => e.type === type);
+
+  if (!has("dispute_submitted")) {
+    events.push({
+      type: "dispute_submitted",
+      occurredAt: dispute.createdAt ?? new Date().toISOString(),
+    });
+  }
+  if (dispute.resolution && !has("dispute_resolved")) {
+    events.push({
+      type: "dispute_resolved",
+      occurredAt: dispute.resolution.resolvedAt,
+    });
+  }
+
+  return {
+    ...order,
+    status: dispute.resolution ? order.status : "disputed",
+    events: events.sort(byTime),
+    dispute,
+  };
+}
 
 const KNOWN: string[] = [
   "awaiting_payment",

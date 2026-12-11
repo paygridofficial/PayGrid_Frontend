@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import TrackStepShell from "./TrackStepShell";
 import TrackLoader from "./TrackLoader";
@@ -32,6 +32,10 @@ export default function OtpForm() {
     reference ? trackingEmailKey(reference) : "",
   );
 
+  // Set to true once verification succeeds, so the "missing email" redirect
+  // below doesn't fight with the navigation to the order page.
+  const navigatingRef = useRef(false);
+
   const [verifyOrder, { isLoading: isVerifying }] =
     useVerifyTrackedOrderMutation();
   const [requestCode, { isLoading: isResending }] =
@@ -51,7 +55,7 @@ export default function OtpForm() {
 
   // Missing reference or email: restart from the right step.
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || navigatingRef.current) return;
     if (!reference) router.replace(trackStepUrl(""));
     else if (!email) router.replace(trackStepUrl("verify", reference));
   }, [hydrated, reference, email, router]);
@@ -79,6 +83,10 @@ export default function OtpForm() {
     try {
       // Returns the order and uses the code up, so keep the order for the next page.
       const order = await verifyOrder({ email, otp }).unwrap();
+
+      // Stop the redirect effect from sending the buyer back to the email step.
+      navigatingRef.current = true;
+
       try {
         sessionStorage.setItem(trackedOrderKey(reference), JSON.stringify(order));
         sessionStorage.removeItem(trackingEmailKey(reference));
@@ -87,6 +95,7 @@ export default function OtpForm() {
       }
       router.push(`/orders/track/${encodeURIComponent(reference)}`);
     } catch (err) {
+      navigatingRef.current = false;
       setFormError(
         getApiErrorMessage(
           err,

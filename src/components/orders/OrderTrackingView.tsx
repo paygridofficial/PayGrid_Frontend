@@ -2,7 +2,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   Check,
-  CheckCircle2,
+  CircleCheck,
   Clock,
   PackageCheck,
   RotateCcw,
@@ -10,6 +10,7 @@ import {
   Truck,
   type LucideIcon,
 } from "lucide-react";
+import { DISPUTABLE_STATUSES } from "@/config/dispute";
 import {
   TRACKING_BANNER,
   TRACKING_EVENT_LABEL,
@@ -23,7 +24,7 @@ const STATUS_ICON: Record<TrackedOrderStatus, LucideIcon> = {
   paid: ShieldCheck,
   shipped: Truck,
   delivered: PackageCheck,
-  released: CheckCircle2,
+  released: CircleCheck,
   disputed: Clock,
   refunded: RotateCcw,
 };
@@ -60,12 +61,30 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4 border-b border-charcoal/15 py-3.5 text-sm">
       <dt className="font-medium text-charcoal">{label}</dt>
-      <dd className="text-right font-medium text-charcoal">{value}</dd>
+      <dd className="min-w-0 text-right font-medium break-words text-charcoal">
+        {value}
+      </dd>
     </div>
   );
 }
 
-export default function OrderTrackingView({ order }: { order: TrackedOrder }) {
+export default function OrderTrackingView({
+  order,
+  trackingId,
+}: {
+  order: TrackedOrder;
+  /** The tracking ID from the URL. Needed to link to the dispute page. */
+  trackingId?: string;
+}) {
+  const canDispute =
+    Boolean(trackingId) &&
+    !order.dispute &&
+    DISPUTABLE_STATUSES.includes(order.status);
+
+  const pictures = order.item?.pictures ?? [];
+  const buyer = order.buyer;
+  const hasBuyer = Boolean(buyer?.name || buyer?.email || buyer?.phone);
+
   const banner = TRACKING_BANNER[order.status];
   const tone = TONE_CLASS[banner.tone];
   const StatusIcon = STATUS_ICON[order.status];
@@ -129,6 +148,46 @@ export default function OrderTrackingView({ order }: { order: TrackedOrder }) {
                 </p>
               </div>
             </div>
+          </section>
+
+          <section className={cardClass} aria-labelledby="item-details">
+            <h2
+              id="item-details"
+              className="text-base font-normal text-charcoal"
+            >
+              Item Details
+            </h2>
+
+            {pictures.length > 0 && (
+              <div className="mt-5 flex gap-3 overflow-x-auto">
+                {pictures.map((url) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={url}
+                    src={url}
+                    alt={order.itemName}
+                    loading="lazy"
+                    className="h-32 w-32 shrink-0 rounded-xl border border-charcoal/10 object-cover"
+                  />
+                ))}
+              </div>
+            )}
+
+            <dl className="mt-4">
+              <Row label="Item" value={order.itemName} />
+              {order.item?.description && (
+                <Row label="Description" value={order.item.description} />
+              )}
+              {order.item?.quantity !== undefined && (
+                <Row label="Quantity" value={String(order.item.quantity)} />
+              )}
+              {order.item?.unitPrice !== undefined && (
+                <Row
+                  label="Unit Price"
+                  value={formatNaira(order.item.unitPrice)}
+                />
+              )}
+            </dl>
           </section>
 
           <section className={cardClass} aria-labelledby="order-timeline">
@@ -196,13 +255,45 @@ export default function OrderTrackingView({ order }: { order: TrackedOrder }) {
           </h2>
 
           <dl className="mt-4">
-            <Row label="Vendor" value={order.vendorName} />
+            {order.vendorName && <Row label="Vendor" value={order.vendorName} />}
             <Row label="Amount" value={formatNaira(order.amount)} />
+            {order.trackingId && (
+              <Row label="Tracking ID" value={order.trackingId} />
+            )}
+            {order.orderedAt && (
+              <Row
+                label="Order Date"
+                value={formatLongDate(order.orderedAt)}
+              />
+            )}
             <Row
-              label="Transaction Date"
-              value={formatLongDate(order.transactionDate)}
+              label="Payment Date"
+              value={`${formatLongDate(order.transactionDate)}, ${formatTime12h(order.transactionDate)}`}
             />
           </dl>
+
+          {hasBuyer && (
+            <div className="mt-8">
+              <p className="text-sm text-charcoal/60">Buyer details</p>
+              <dl className="mt-3">
+                {buyer?.name && <Row label="Name" value={buyer.name} />}
+                {buyer?.email && <Row label="Email" value={buyer.email} />}
+                {buyer?.phone && <Row label="Phone" value={buyer.phone} />}
+              </dl>
+            </div>
+          )}
+
+          {order.deliveryCode && (
+            <div className="mt-8 rounded-2xl bg-pale-sage/70 p-4 text-center">
+              <p className="text-sm text-charcoal/60">Delivery code</p>
+              <p className="mt-1 font-heading text-2xl font-bold tracking-[0.3em] text-ocean-teal">
+                {order.deliveryCode}
+              </p>
+              <p className="mt-1 text-xs text-charcoal/60">
+                Keep this code private.
+              </p>
+            </div>
+          )}
 
           {order.dispute && (
             <div className="mt-8">
@@ -215,7 +306,45 @@ export default function OrderTrackingView({ order }: { order: TrackedOrder }) {
               <dl className="mt-3">
                 <Row label="Reason" value={order.dispute.reason} />
                 <Row label="Status" value={order.dispute.statusLabel} />
+                {order.dispute.respondBy && !order.dispute.resolution && (
+                  <Row
+                    label="Vendor must reply by"
+                    value={`${formatLongDate(order.dispute.respondBy)}, ${formatTime12h(order.dispute.respondBy)}`}
+                  />
+                )}
+                {order.dispute.resolution && (
+                  <>
+                    <Row
+                      label="Outcome"
+                      value={order.dispute.resolution.outcomeLabel}
+                    />
+                    <Row
+                      label="Refund"
+                      value={formatNaira(order.dispute.resolution.refundAmount)}
+                    />
+                  </>
+                )}
               </dl>
+              {order.dispute.resolution?.reason && (
+                <p className="mt-3 text-sm leading-relaxed text-charcoal/60">
+                  {order.dispute.resolution.reason}
+                </p>
+              )}
+            </div>
+          )}
+
+          {canDispute && (
+            <div className="mt-8">
+              <p className="text-sm leading-relaxed text-charcoal/60">
+                Something wrong with your order? Raise a dispute and we&apos;ll
+                pause the vendor&apos;s payout while we look into it.
+              </p>
+              <Link
+                href={`/orders/track/${encodeURIComponent(trackingId as string)}/dispute`}
+                className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-2xl border border-ocean-teal text-sm font-semibold text-ocean-teal transition-colors hover:bg-pale-sage/60 focus-visible:ring-2 focus-visible:ring-soft-mint focus-visible:outline-none"
+              >
+                Raise a dispute
+              </Link>
             </div>
           )}
 
