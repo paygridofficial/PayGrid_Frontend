@@ -1,11 +1,20 @@
-import React from "react";
+import PayoutsContainer from "@/components/dashboard/payouts/PayoutsContainer";
 
-const Payouts = () => {
+export const metadata = { title: "Payouts | Paygrid" };
+
+export default function PayoutsPage() {
   return (
     <div>
-      <h4>Payout page</h4>
+      <div className="mb-6">
+        <h1 className="font-heading text-2xl font-bold text-charcoal">
+          Payouts
+        </h1>
+        <p className="mt-1 text-sm text-charcoal/70">
+          Withdraw your earnings to your verified bank account and follow each
+          payout.
+        </p>
+      </div>
+      <PayoutsContainer />
     </div>
   );
-};
-
-export default Payouts;
+}

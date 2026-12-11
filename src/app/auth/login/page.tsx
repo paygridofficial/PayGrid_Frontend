@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
-import { LoginErrors, LoginField, LoginPayload } from "@/types/auth";
+import type { LoginErrors, LoginField, LoginPayload } from "@/types/auth";
 import { validateLoginForm } from "@/validation/register";
 import { pauseGuestRedirect } from "@/components/providers/GuestGuard";
 import PasswordToggleButton from "@/components/ui/PasswordToggleButton";
@@ -34,11 +34,14 @@ const Login = () => {
 
   const handleFieldChange = (field: LoginField, value: string) => {
     const updated = { ...formData, [field]: value };
+
     setFormData(updated);
+
     if (successMessage) setSuccessMessage(null);
 
     if (touched[field] || errors[field]) {
       const nextErrors = validateLoginForm(updated);
+
       setErrors((prev) => ({
         ...prev,
         [field]: nextErrors[field],
@@ -47,9 +50,11 @@ const Login = () => {
     }
   };
 
-  const handleBlur = (field: "email" | "password") => {
+  const handleBlur = (field: LoginField) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
+
     const nextErrors = validateLoginForm(formData);
+
     setErrors((prev) => ({
       ...prev,
       [field]: nextErrors[field],
@@ -58,31 +63,34 @@ const Login = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
     setSuccessMessage(null);
     setTouched({ email: true, password: true });
 
     const nextErrors = validateLoginForm(formData);
+
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       return;
     }
 
     setErrors({});
-
     pauseGuestRedirect(true);
+
     try {
       const res = await login(formData).unwrap();
 
-      // Unverified vendors go straight to the verification screen
-      // Admins go to their own workspace
-      const destination = homeFor(res.user);
-      const needsVerification =
-        !isAdminRole(res.user.role) && !res.user.isKycComplete;
+      const isAdmin = isAdminRole(res.user.role);
+      const needsVerification = !isAdmin && res.wallet?.kycStatus !== true;
+
+      const destination = needsVerification
+        ? "/dashboard/verification"
+        : homeFor(res.user);
 
       setSuccessMessage(
         needsVerification
           ? "Login successful. Let's finish verifying your account."
-          : "Login successful"
+          : "Login successful.",
       );
 
       setTimeout(() => {
@@ -91,10 +99,11 @@ const Login = () => {
       }, 3000);
     } catch (err) {
       pauseGuestRedirect(false);
+
       setErrors({
         form: getApiErrorMessage(
           err,
-          "We couldn't connect to sign you in. Please try again."
+          "We couldn't connect to sign you in. Please try again.",
         ),
       });
     }
@@ -138,11 +147,13 @@ const Login = () => {
         <p className="text-[11px] font-semibold uppercase tracking-widest text-ocean-teal">
           Account Sign In
         </p>
+
         <h1 className="mt-1.5 font-heading text-2xl font-bold tracking-tight text-charcoal sm:text-3xl">
           Welcome back
         </h1>
+
         <p className="mt-1.5 text-sm leading-relaxed text-charcoal/70">
-          Sign in to track payments, obligations, and receivables.
+          Sign in to track your payments and transactions.
         </p>
       </div>
 
@@ -166,6 +177,7 @@ const Login = () => {
             <span className="text-xs font-medium text-charcoal/60">
               {/* Keeps right-aligned forgot link aligned cleanly above the input */}
             </span>
+
             <Link
               href="/auth/forgot-password"
               className="rounded text-xs font-medium text-ocean-teal transition-colors hover:text-deep-teal hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-soft-mint"
@@ -211,7 +223,7 @@ const Login = () => {
 
         <div className="border-t border-soft-mint/30 pt-4 text-center">
           <p className="text-sm text-charcoal/75">
-            New to Paygrid?{" "}
+            New to PayGrid?{" "}
             <Link
               href="/auth/register"
               className="font-semibold text-ocean-teal transition-colors hover:text-deep-teal hover:underline"

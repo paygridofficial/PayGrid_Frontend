@@ -118,11 +118,11 @@ const Sidebar = () => {
         <div className="mb-3 flex items-center justify-between border-b border-soft-mint/15 pb-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-soft-mint/20 font-heading text-xs font-bold text-soft-mint">
-              {getInitials(user?.businessName)}
+              {getInitials(user?.name)}
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-warm-ivory">
-                {user?.businessName || "User"}
+                {user?.name || "User"}
               </p>
               <p className="truncate text-[11px] text-pale-sage/65">
                 {maskEmail(user?.email)}
@@ -505,12 +505,12 @@ const Sidebar = () => {
               }`}
             >
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-soft-mint/20 font-heading text-xs font-bold text-soft-mint">
-                {getInitials(user?.businessName)}
+                {getInitials(user?.name)}
               </div>
               {!collapsed && (
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-warm-ivory">
-                    {user?.businessName || "User"}
+                    {user?.name || "User"}
                   </p>
                   <p className="truncate text-[11px] text-pale-sage/65">
                     {maskEmail(user?.email)}
@@ -528,7 +528,7 @@ const Sidebar = () => {
                     className="absolute top-1/2 -left-1 h-2 w-2 -translate-y-1/2 rotate-45 border-b border-l border-soft-mint/30 bg-deep-teal"
                   />
                   <p className="text-xs font-semibold text-warm-ivory">
-                    {user?.businessName || "User"}
+                    {user?.name || "User"}
                   </p>
                   <p className="text-[11px] text-pale-sage/70">
                     {maskEmail(user?.email)}

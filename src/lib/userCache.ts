@@ -1,21 +1,29 @@
-import { AuthUser } from "@/types/auth";
+import type { AuthUser, AuthWallet } from "@/types/auth";
 
 const KEY = "paygrid:user";
 
-export function readCachedUser(): AuthUser | null {
+type CachedSession = {
+  user: AuthUser;
+  wallet: AuthWallet | null;
+};
+
+export function readCachedSession(): CachedSession | null {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as AuthUser) : null;
+    return raw ? (JSON.parse(raw) as CachedSession) : null;
   } catch {
     return null;
   }
 }
 
-export function writeCachedUser(user: AuthUser | null) {
+export function writeCachedSession(session: CachedSession | null) {
   try {
-    if (user) localStorage.setItem(KEY, JSON.stringify(user));
-    else localStorage.removeItem(KEY);
+    if (session) {
+      localStorage.setItem(KEY, JSON.stringify(session));
+    } else {
+      localStorage.removeItem(KEY);
+    }
   } catch {
-    // return;
+    // Ignore localStorage errors.
   }
 }

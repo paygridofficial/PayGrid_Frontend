@@ -65,7 +65,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4 border-b border-charcoal/15 py-3.5 text-sm">
       <dt className="font-medium text-charcoal">{label}</dt>
-      <dd className="min-w-0 text-right font-medium break-words text-charcoal">
+      <dd className="min-w-0 text-right font-medium wrap-break-word text-charcoal">
         {value}
       </dd>
     </div>
@@ -270,16 +270,15 @@ export default function OrderTrackingView({
           </h2>
 
           <dl className="mt-4">
-            {order.vendorName && <Row label="Vendor" value={order.vendorName} />}
+            {order.vendorName && (
+              <Row label="Vendor" value={order.vendorName} />
+            )}
             <Row label="Amount" value={formatNaira(order.amount)} />
             {order.trackingId && (
               <Row label="Tracking ID" value={order.trackingId} />
             )}
             {order.orderedAt && (
-              <Row
-                label="Order Date"
-                value={formatLongDate(order.orderedAt)}
-              />
+              <Row label="Order Date" value={formatLongDate(order.orderedAt)} />
             )}
             <Row
               label="Payment Date"

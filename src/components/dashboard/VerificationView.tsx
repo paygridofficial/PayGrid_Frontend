@@ -25,8 +25,6 @@ import {
   validateKycForm,
 } from "@/validation/kyc";
 import OpenCreateRequestButton from "./OpenCreateRequestButton";
-import { useAppDispatch } from "@/store/hooks/useDispatch";
-import { setUser } from "@/store/slices/sessionSlice";
 
 const INITIAL_VALUES: KycFormValues = {
   firstname: "",
@@ -103,9 +101,9 @@ const Section = ({
 
 export default function VerificationView() {
   const user = useAppSelector((state) => state.session.user);
+  const wallet = useAppSelector((state) => state.session.wallet);
   const [uploadKyc, { isLoading: isSubmitting }] = useUploadKycMutation();
   const logos = useBankLogos();
-  const dispatch = useAppDispatch();
 
   const [formData, setFormData] = useState<KycFormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<KycErrors>({});
@@ -184,9 +182,6 @@ export default function VerificationView() {
     try {
       await uploadKyc(toKycPayload(formData)).unwrap();
       setFormData(INITIAL_VALUES);
-      // Confirm with your colleague that a success response means "verified now".
-      // If review takes time, show a "submitted" message here instead.
-      if (user) dispatch(setUser({ ...user, isKycComplete: true }));
     } catch (err) {
       setErrors({
         form: getApiErrorMessage(
@@ -197,7 +192,7 @@ export default function VerificationView() {
     }
   };
 
-  if (user?.isKycComplete) {
+  if (wallet?.kycStatus === true) {
     return (
       <div className="w-full space-y-6">
         <header className="flex flex-col gap-3 border-b border-deep-teal/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
@@ -242,8 +237,8 @@ export default function VerificationView() {
                   id="verified-heading"
                   className="mt-0.5 font-heading text-xl font-bold tracking-tight text-deep-teal sm:text-2xl"
                 >
-                  {user?.businessName
-                    ? `${user.businessName} is verified`
+                  {user?.name
+                    ? `${user.name} is verified`
                     : "Your business is verified"}
                 </h2>
                 <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-charcoal/75">
