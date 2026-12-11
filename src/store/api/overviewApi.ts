@@ -1,9 +1,9 @@
 import { baseApi } from "./baseApi";
-import type { OverviewData } from "@/types/overview";
+import type { OverviewResponse } from "@/types/overview";
 
 export const overviewApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    getOverview: build.query<OverviewData, void>({
+    getOverview: build.query<OverviewResponse, void>({
       query: () => "/overview",
       providesTags: ["Order", "Payout"],
     }),

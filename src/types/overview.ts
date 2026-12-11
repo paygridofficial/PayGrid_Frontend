@@ -1,8 +1,10 @@
-/**
- * Internal status keys. Vendor-facing labels live in `config/orderStatus.ts`,
- * so wording can change without touching logic. Note: vendors never see the
- * word "held" (confirmed wording rule, 2026-12-05).
- */
+export type WalletStatus = "active" | "inactive" | "suspended";
+
+export type DisputeStatus =
+  "awaiting_vendor" | "awaiting_buyer" | "resolved" | "rejected";
+
+export type TransactionStatus = "successful" | "failed" | "pending";
+
 export type OrderStatus =
   | "awaiting_payment"
   | "paid"
@@ -14,32 +16,55 @@ export type OrderStatus =
   | "cancelled"
   | "expired";
 
-export type VerificationState = "unverified" | "pending" | "verified";
+export interface OverviewWallet {
+  _id: string;
+  businessId: string;
+  balance: number;
+  pendingBalance: number;
+  kycStatus: boolean;
+  currency: string;
+  walletStatus: WalletStatus;
+  createdAt: string;
+  updatedAt: string;
+}
 
-export interface OverviewOrder {
-  id: string;
-  buyerName: string;
-  item: string;
-  /** Naira, whole number for now. Units are an open decision (naira vs kobo). */
+export interface OverviewDispute {
+  _id: string;
+  reference: string;
+  reason: string;
+  status: DisputeStatus;
+  respondBy?: string;
+  createdAt: string;
+}
+
+export interface OverviewTransaction {
+  _id: string;
+  reference: string;
+  client_name: string;
+  client_email: string;
   amount: number;
-  status: OrderStatus;
-  /**
-   * ISO date-time with offset. Meaning depends on status:
-   * shipped/delivered = scheduled payout date, released = date paid out.
-   */
-  payoutDate?: string;
+  currency: string;
+  status: TransactionStatus;
+  transactionStatus: OrderStatus;
+  refundedAmount: number;
+  createdAt: string;
 }
 
 export interface OverviewData {
-  businessName: string;
-  verification: VerificationState;
-  /** Paid by buyers, not yet paid out. Shown to vendors as "Pending payout". */
-  pendingPayoutTotal: number;
-  paidOut30d: number;
-  awaitingPaymentTotal: number;
-  nextPayout?: { amount: number; date: string };
-  /** Orders that are paid and waiting for the vendor to mark them shipped. */
-  toShipCount: number;
-  openDisputes: { count: number; respondBy?: string };
-  recentOrders: OverviewOrder[];
+  wallet: OverviewWallet;
+
+  dispute: {
+    items: OverviewDispute[];
+    total: number;
+  };
+
+  transaction: {
+    items: OverviewTransaction[];
+    total: number;
+  };
+}
+
+export interface OverviewResponse {
+  status: boolean;
+  overview: OverviewData;
 }
