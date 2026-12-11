@@ -2,7 +2,7 @@ import type { TrackedOrderStatus, TrackingEventType } from "@/types/order";
 
 export const TRACKING_EVENT_LABEL: Record<TrackingEventType, string> = {
   payment_verified: "Payment Verified",
-  payment_held: "Payment Held",
+  // paymen: "Payment Held",
   shipped: "Order Shipped",
   delivered: "Order Delivered",
   payment_released: "Payment Released",
@@ -18,7 +18,7 @@ export const TRACKING_BANNER: Record<
   TrackedOrderStatus,
   { tone: BannerTone; label: string; title: string; description: string }
 > = {
-  held: {
+  paid: {
     tone: "progress",
     label: "In progress",
     title: "Your payment is safe with PayGrid",

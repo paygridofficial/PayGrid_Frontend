@@ -7,7 +7,7 @@ import type {
 } from "@/types/order";
 
 const STATUSES: string[] = [
-  "held",
+  "paid",
   "shipped",
   "delivered",
   "released",
@@ -17,7 +17,6 @@ const STATUSES: string[] = [
 
 const EVENT_TYPES: string[] = [
   "payment_verified",
-  "payment_held",
   "shipped",
   "delivered",
   "payment_released",
@@ -57,7 +56,7 @@ export function toTrackedOrder(res: TrackedOrderApiResponse): TrackedOrder {
     // An unrecognised status is shown as "held": nothing is claimed as released.
     status: STATUSES.includes(data.status)
       ? (data.status as TrackedOrderStatus)
-      : "held",
+      : "paid",
     events,
     dispute: data.dispute
       ? {
@@ -66,5 +65,49 @@ export function toTrackedOrder(res: TrackedOrderApiResponse): TrackedOrder {
           statusLabel: humanize(data.dispute.status),
         }
       : undefined,
+  };
+}
+
+import type { OrderStatus } from "@/types/overview";
+import type { ApiOrder, VendorOrder } from "@/types/vendorOrder";
+
+const KNOWN: string[] = [
+  "awaiting_payment",
+  "paid",
+  "shipped",
+  "delivered",
+  "released",
+  "disputed",
+  "refunded",
+  "cancelled",
+  "expired",
+];
+
+const ALIASES: Record<string, OrderStatus> = { pending: "awaiting_payment" };
+
+// An unrecognised value is shown as "awaiting payment", never as paid, so the
+// app can never claim money arrived when it is not sure.
+export function toOrderStatus(raw: string | undefined | null): OrderStatus {
+  const value = (raw ?? "").trim().toLowerCase();
+  if (KNOWN.includes(value)) return value as OrderStatus;
+  return ALIASES[value] ?? "awaiting_payment";
+}
+
+export function toVendorOrder(api: ApiOrder): VendorOrder {
+  return {
+    id: api._id,
+    reference: api.reference,
+    trackingId: api.trackingId,
+    itemName: api.item.name,
+    quantity: api.item.quantity,
+    amount: api.amount,
+    buyerName: api.client_name,
+    picture: api.item.pictures[0]?.url ?? null,
+    status: toOrderStatus(api.transactionStatus),
+    deliveryDays: api.duration ?? null,
+    autoReleaseAt: api.autoReleaseAt ?? null,
+    paidAt: api.paidAt ?? null,
+    shippedAt: api.shippedAt ?? null,
+    createdAt: api.createdAt,
   };
 }
