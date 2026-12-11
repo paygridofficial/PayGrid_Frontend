@@ -1,7 +1,14 @@
 import { baseApi } from "./baseApi";
-import { toDisputeResult, toTrackedOrder } from "@/mappers/order";
+import {
+  toConfirmDeliveryResult,
+  toDisputeResult,
+  toTrackedOrder,
+} from "@/mappers/order";
 import type { ApiMessageResponse } from "@/types/auth";
 import type {
+  ConfirmDeliveryApiResponse,
+  ConfirmDeliveryInput,
+  ConfirmDeliveryResult,
   CreateDisputeInput,
   CreateDisputeResult,
   DisputeApiResponse,
@@ -41,6 +48,14 @@ export const ordersApi = baseApi.injectEndpoints({
       },
       transformResponse: (res: DisputeApiResponse) => toDisputeResult(res),
     }),
+
+    // Public route. Irreversible: moves the payment to the vendor.
+    // 5 wrong codes on one order block further tries for 1 hour.
+    confirmDelivery: build.mutation<ConfirmDeliveryResult, ConfirmDeliveryInput>({
+      query: (body) => ({ url: "/delivery/confirm", method: "POST", body }),
+      transformResponse: (res: ConfirmDeliveryApiResponse) =>
+        toConfirmDeliveryResult(res),
+    }),
   }),
 });
 
@@ -48,4 +63,5 @@ export const {
   useRequestTrackingCodeMutation,
   useVerifyTrackedOrderMutation,
   useCreateDisputeMutation,
+  useConfirmDeliveryMutation,
 } = ordersApi;

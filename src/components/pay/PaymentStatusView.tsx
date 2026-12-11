@@ -9,7 +9,10 @@ import {
   Clock,
   Copy,
   HelpCircle,
+  House,
+  Info,
   Loader2,
+  PackageSearch,
   RefreshCw,
 } from "lucide-react";
 
@@ -25,20 +28,33 @@ const secondaryActionClass =
 export default function PaymentStatusView({
   phase,
   reference,
+  trackingId,
   linkReference,
   onCheckAgain,
 }: {
   phase: StatusPhase;
   reference: string | null;
+  trackingId?: string | null;
   linkReference: string | null;
   onCheckAgain: () => void;
 }) {
   const [copiedRef, setCopiedRef] = useState(false);
 
+  // Buyers see the tracking ID. The payment reference is only a fallback
+  // for the moment the API has not sent a tracking ID yet.
+  const shownId = trackingId || reference;
+  const idLabel = trackingId ? "Tracking ID" : "Reference";
+  const idWord = trackingId ? "tracking ID" : "reference";
+
+  // Opens the order tracking page with the tracking ID already filled in.
+  const trackOrderHref = trackingId
+    ? `/orders/track?ref=${encodeURIComponent(trackingId)}`
+    : "/orders/track";
+
   const handleCopyReference = async () => {
-    if (!reference) return;
+    if (!shownId) return;
     try {
-      await navigator.clipboard.writeText(reference);
+      await navigator.clipboard.writeText(shownId);
       setCopiedRef(true);
       setTimeout(() => setCopiedRef(false), 1800);
     } catch {}
@@ -75,14 +91,24 @@ export default function PaymentStatusView({
             Payment confirmed
           </h1>
           <p className="mx-auto max-w-sm text-sm leading-relaxed text-charcoal/75">
-            Your payment has been received. Keep this reference for your
+            Your payment has been received. Keep this {idWord} for your
             records.
           </p>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+            <Link href={trackOrderHref} className={primaryActionClass}>
+              <PackageSearch className="h-4 w-4" aria-hidden="true" />
+              <span>Track order</span>
+            </Link>
+            <Link href="/" className={secondaryActionClass}>
+              <House className="h-4 w-4 text-ocean-teal" aria-hidden="true" />
+              <span>Return home</span>
+            </Link>
+          </div>
           {linkReference && (
-            <div className="pt-2">
+            <div>
               <Link
                 href={`/pay/${encodeURIComponent(linkReference)}`}
-                className={secondaryActionClass}
+                className="text-xs font-semibold text-ocean-teal transition-colors hover:text-deep-teal hover:underline"
               >
                 Back to payment link
               </Link>
@@ -100,7 +126,7 @@ export default function PaymentStatusView({
             Your payment didn&apos;t go through
           </h1>
           <p className="mx-auto max-w-sm text-sm leading-relaxed text-charcoal/75">
-            If you were charged, contact the seller and quote the reference
+            If you were charged, contact the seller and quote the {idWord}
             below.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
@@ -137,7 +163,7 @@ export default function PaymentStatusView({
           </h1>
           <p className="mx-auto max-w-sm text-sm leading-relaxed text-charcoal/75">
             Some payments take a little longer. Check again in a moment. If you
-            were charged, keep the reference below and contact the seller.
+            were charged, keep the {idWord} below and contact the seller.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
             <button
@@ -175,16 +201,16 @@ export default function PaymentStatusView({
         </div>
       )}
 
-      {reference && phase !== "missing" && (
+      {shownId && phase !== "missing" && (
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2 border-t border-soft-mint/40 pt-4 text-xs">
-          <span className="text-charcoal/60">Reference</span>
+          <span className="text-charcoal/60">{idLabel}</span>
           <span className="rounded-lg bg-pale-sage px-2.5 py-1 font-mono font-semibold text-charcoal">
-            {reference}
+            {shownId}
           </span>
           <button
             type="button"
             onClick={handleCopyReference}
-            aria-label="Copy payment reference"
+            aria-label={`Copy ${idWord}`}
             className="inline-flex items-center gap-1 rounded-lg border border-soft-mint/60 bg-pale-sage/75 px-2.5 py-1 font-medium text-charcoal transition-colors hover:bg-soft-mint/30"
           >
             {copiedRef ? (
@@ -205,6 +231,23 @@ export default function PaymentStatusView({
               </>
             )}
           </button>
+        </div>
+      )}
+
+      {phase === "paid" && (
+        <div
+          role="note"
+          className="mt-4 flex items-start gap-2.5 rounded-xl border border-warning/25 bg-warning-soft/60 px-3.5 py-3 text-left text-xs leading-relaxed text-charcoal/80"
+        >
+          <Info
+            className="mt-0.5 h-4 w-4 shrink-0 text-warning"
+            aria-hidden="true"
+          />
+          <p>
+            {trackingId
+              ? "Copy your tracking ID above, or find it in the confirmation email we sent you. You will need it to track your order."
+              : "Your tracking ID is in the confirmation email we sent you. You will need it to track your order."}
+          </p>
         </div>
       )}
     </section>

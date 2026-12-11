@@ -4,6 +4,7 @@ import { useAppSelector } from "@/store/hooks/useSelector";
 import { useGetOverviewQuery } from "@/store/api/overviewApi";
 import OverviewSkeleton from "@/components/dashboard/OverviewSkeleton";
 import OverviewView from "@/components/dashboard/OverviewView";
+import type { OverviewData } from "@/types/overview";
 
 export default function OverviewContainer() {
   const user = useAppSelector((state) => state.session.user);
@@ -23,21 +24,19 @@ export default function OverviewContainer() {
 
   if (isLoading || !data) return <OverviewSkeleton />;
 
-  // The real vendor's name and KYC status override the sample values.
-  const merged = {
+  // The real vendor's name and KYC status override the API values, and any
+  // field the API leaves out falls back to a safe default.
+  const merged: OverviewData = {
     ...data,
-    businessName: user?.businessName ?? data.businessName,
-    verification: user?.isKycComplete
-      ? ("verified" as const)
-      : ("unverified" as const),
+    businessName: user?.businessName ?? data.businessName ?? "",
+    verification: user?.isKycComplete ? "verified" : "unverified",
+    pendingPayoutTotal: data.pendingPayoutTotal ?? 0,
+    paidOut30d: data.paidOut30d ?? 0,
+    awaitingPaymentTotal: data.awaitingPaymentTotal ?? 0,
+    toShipCount: data.toShipCount ?? 0,
+    openDisputes: data.openDisputes ?? { count: 0 },
+    recentOrders: data.recentOrders ?? [],
   };
 
-  return (
-    <>
-      {/* <p className="mb-4 text-xs font-medium text-charcoal/70">
-        Sample data. Live figures will appear once payments are connected.
-      </p> */}
-      <OverviewView data={merged} />
-    </>
-  );
+  return <OverviewView data={merged} />;
 }

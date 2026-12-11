@@ -21,6 +21,7 @@ export default function PaymentStatusContainer({
   const [outcome, setOutcome] =
     useState<Exclude<StatusPhase, "missing">>("checking");
   const [runId, setRunId] = useState(0);
+  const [trackingId, setTrackingId] = useState<string | null>(null);
   const linkReference = useSessionStorageValue(
     reference ? `paygrid:link:${reference}` : "",
   );
@@ -35,6 +36,7 @@ export default function PaymentStatusContainer({
         try {
           const result = await check(ref).unwrap();
           status = toUiStatus(result.paymentStatus);
+          if (result.trackingId && !cancelled) setTrackingId(result.trackingId);
         } catch {
           // A failed request is not a failed payment: keep checking.
         }
@@ -65,6 +67,7 @@ export default function PaymentStatusContainer({
     <PaymentStatusView
       phase={reference ? outcome : "missing"}
       reference={reference}
+      trackingId={trackingId}
       linkReference={linkReference}
       onCheckAgain={checkAgain}
     />

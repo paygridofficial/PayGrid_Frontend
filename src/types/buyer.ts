@@ -34,10 +34,12 @@ export type paymentStatusApiResponse = {
   data: {
     reference: string;
     paymentStatus: string;
+    trackingId?: string;
   };
 };
 
 export type PaymentStatusResult = {
   reference: string;
   paymentStatus: string;
+  trackingId?: string;
 };
