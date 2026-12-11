@@ -92,7 +92,7 @@ export default function OrderDetailView({ order }: { order: VendorOrder }) {
               <img
                 src={order.picture}
                 alt={order.itemName}
-                className="aspect-video w-full object-cover"
+                className="aspect-video w-full object-contain"
               />
             </div>
           )}

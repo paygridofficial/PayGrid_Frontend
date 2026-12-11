@@ -84,6 +84,7 @@ export default function OrderTrackingView({
     Boolean(trackingId) &&
     !order.dispute &&
     DISPUTABLE_STATUSES.includes(order.status);
+    console.log(order.deliveryCode)
 
   const canConfirm =
     Boolean(trackingId) &&
@@ -93,6 +94,7 @@ export default function OrderTrackingView({
   // The delivery code is only useful until the payment is released.
   const showDeliveryCode =
     Boolean(order.deliveryCode) && CONFIRMABLE_STATUSES.includes(order.status);
+    console.log(CONFIRMABLE_STATUSES)
 
   const pictures = order.item?.pictures ?? [];
   const buyer = order.buyer;

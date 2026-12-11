@@ -45,6 +45,59 @@ function ErrorText({ id, message }: { id: string; message?: string }) {
   );
 }
 
+function PhotoThumb({
+  photo,
+  disabled,
+  onRemove,
+}: {
+  photo: File;
+  disabled: boolean;
+  onRemove: () => void;
+}) {
+  const [src, setSrc] = useState<string | undefined>();
+
+  // Reads the chosen file so the buyer can see the photo before sending it
+  useEffect(() => {
+    const reader = new FileReader();
+    reader.onload = () =>
+      setSrc(typeof reader.result === "string" ? reader.result : undefined);
+    reader.readAsDataURL(photo);
+    return () => {
+      reader.onload = null;
+    };
+  }, [photo]);
+
+  return (
+    <li className="relative overflow-hidden rounded-2xl border border-charcoal/10 bg-white">
+      <div className="aspect-square w-full bg-pale-sage/60">
+        {src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={src}
+            alt={`Preview of ${photo.name}`}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            className="h-full w-full animate-pulse bg-charcoal/8"
+          />
+        )}
+      </div>
+      <p className="truncate px-3 py-2 text-xs text-charcoal/70">{photo.name}</p>
+      <button
+        type="button"
+        onClick={onRemove}
+        disabled={disabled}
+        aria-label={`Remove ${photo.name}`}
+        className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-charcoal/70 text-white transition-colors hover:bg-error focus-visible:ring-2 focus-visible:ring-soft-mint focus-visible:outline-none disabled:opacity-60"
+      >
+        <X className="h-4 w-4" aria-hidden="true" />
+      </button>
+    </li>
+  );
+}
+
 export default function DisputeForm({ trackingId }: { trackingId: string }) {
   const router = useRouter();
   const hydrated = useHydrated();
@@ -281,23 +334,14 @@ export default function DisputeForm({ trackingId }: { trackingId: string }) {
           <ErrorText id="dispute-photos-error" message={errors.photos} />
 
           {photos.length > 0 && (
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {photos.map((photo, index) => (
-                <li
-                  key={`${photo.name}-${photo.size}-${index}`}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-charcoal/10 bg-white px-4 py-2.5 text-sm text-charcoal"
-                >
-                  <span className="truncate">{photo.name}</span>
-                  <button
-                    type="button"
-                    onClick={() => removePhoto(index)}
-                    disabled={isLoading}
-                    aria-label={`Remove ${photo.name}`}
-                    className="shrink-0 rounded-md p-1 text-charcoal/60 transition-colors hover:text-error focus-visible:ring-2 focus-visible:ring-soft-mint focus-visible:outline-none disabled:opacity-60"
-                  >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </li>
+                <PhotoThumb
+                  key={`${photo.name}-${photo.size}-${photo.lastModified}-${index}`}
+                  photo={photo}
+                  disabled={isLoading}
+                  onRemove={() => removePhoto(index)}
+                />
               ))}
             </ul>
           )}
