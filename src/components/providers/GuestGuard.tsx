@@ -4,14 +4,16 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAppSelector } from "@/store/hooks/useSelector";
 import { useHydrated } from "@/lib/useHydrated";
+import { homeFor } from "@/lib/roles";
 
 /**
  * Pages that are only for signed-out visitors (landing page, login, register...).
- * A signed-in user is sent back to the dashboard and has to log out first.
+ * A signed-in user is sent back to their own workspace (vendors to the dashboard,
+ * admins to the admin area) and has to log out first.
  */
 
 // The login page shows a short success message before it navigates. It pauses
-// the redirect so that message (and the KYC-aware destination) is not skipped.
+// the redirect so that message (and the role-aware destination) is not skipped.
 let redirectPaused = false;
 export function pauseGuestRedirect(paused: boolean) {
   redirectPaused = paused;
@@ -29,7 +31,7 @@ export default function GuestGuard({ children }: { children: React.ReactNode }) 
 
   useEffect(() => {
     if (!isAuthenticated || redirectPaused) return;
-    router.replace(user && !user.isKycComplete ? "/dashboard/verification" : "/dashboard");
+    router.replace(homeFor(user));
   }, [isAuthenticated, user, router]);
 
   // Only hide after hydration, so the first client render matches the server HTML
