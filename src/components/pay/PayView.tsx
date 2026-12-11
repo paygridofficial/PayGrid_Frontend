@@ -105,7 +105,7 @@ export default function PayView({ link }: { link: PaymentLinkDetails }) {
               <img
                 src={activePhoto}
                 alt={link.itemName}
-                className="aspect-4/3 w-full object-cover sm:aspect-16/11"
+                className="aspect-4/3 w-full bg-white object-contain sm:aspect-16/11"
               />
             ) : (
               <div

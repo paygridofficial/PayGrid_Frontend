@@ -4,6 +4,7 @@ import { useAppSelector } from "@/store/hooks/useSelector";
 import { useGetOverviewQuery } from "@/store/api/overviewApi";
 import OverviewSkeleton from "@/components/dashboard/OverviewLoader";
 import OverviewView from "@/components/dashboard/OverviewView";
+import type { OverviewData } from "@/types/overview";
 
 export default function OverviewContainer() {
   const status = useAppSelector((state) => state.session.status);

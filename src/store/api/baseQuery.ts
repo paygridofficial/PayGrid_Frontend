@@ -31,6 +31,7 @@ const PUBLIC_AUTH_URLS = [
   "/transactions/track",
   "/transactions/verify",
   "/disputes",
+  "/delivery/confirm",
 ];
 
 export const baseQuery: BaseQueryFn<

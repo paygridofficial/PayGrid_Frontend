@@ -8,6 +8,7 @@ import Button from "@/components/ui/Button";
 import Toast from "@/components/ui/Toast";
 import { LoginErrors, LoginField, LoginPayload } from "@/types/auth";
 import { validateLoginForm } from "@/validation/register";
+import { pauseGuestRedirect } from "@/components/providers/GuestGuard";
 import PasswordToggleButton from "@/components/ui/PasswordToggleButton";
 import { useLoginMutation } from "@/store/api/authApi";
 import { getApiErrorMessage } from "@/lib/errors";
@@ -67,7 +68,8 @@ const Login = () => {
 
     setErrors({});
 
-        try {
+    pauseGuestRedirect(true);
+    try {
       const res = await login(formData).unwrap();
 
       // Unverified vendors go straight to the verification screen
@@ -82,9 +84,11 @@ const Login = () => {
       );
 
       setTimeout(() => {
+        pauseGuestRedirect(false);
         router.push(destination);
       }, 3000);
     } catch (err) {
+      pauseGuestRedirect(false);
       setErrors({
         form: getApiErrorMessage(
           err,
