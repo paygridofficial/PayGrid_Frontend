@@ -4,8 +4,20 @@ import type {
   AdminDisputesQuery,
   AdminDisputesResult,
   PageMeta,
+  RawAdminDispute,
   ResolveDisputeInput,
 } from "@/types/adminDispute";
+
+/** The API sends no top-level `reference`, so use the order's. */
+function normalizeDispute(raw: RawAdminDispute): AdminDispute {
+  return {
+    ...raw,
+    id: raw.id ?? raw._id ?? "",
+    reference: raw.reference ?? raw.order?.reference ?? "",
+    evidence: raw.evidence ?? [],
+    events: raw.events ?? [],
+  };
+}
 
 const EMPTY_META: PageMeta = { page: 1, limit: 20, total: 0, totalPages: 1 };
 
@@ -29,10 +41,10 @@ export const adminDisputesApi = baseApi.injectEndpoints({
         return `/admin/disputes?${params.toString()}`;
       },
       transformResponse: (res: {
-        data?: AdminDispute[];
+        data?: RawAdminDispute[];
         meta?: PageMeta;
       }): AdminDisputesResult => ({
-        items: res.data ?? [],
+        items: (res.data ?? []).map(normalizeDispute),
         meta: res.meta ?? EMPTY_META,
       }),
       providesTags: (result) => [
@@ -46,7 +58,8 @@ export const adminDisputesApi = baseApi.injectEndpoints({
 
     getAdminDispute: build.query<AdminDispute, string>({
       query: (id) => `/admin/disputes/${encodeURIComponent(id)}`,
-      transformResponse: (res: { data: AdminDispute }) => res.data,
+      transformResponse: (res: { data: RawAdminDispute }) =>
+        normalizeDispute(res.data),
       providesTags: (_result, _error, id) => [{ type: "Dispute", id }],
     }),
 

@@ -86,8 +86,9 @@ export default function AdminDisputeDetailView({
 
   const { order, vendorResponse, resolution } = dispute;
   const phone = dispute.phone || order?.client_phone;
-  const itemName =
-    typeof order?.item?.name === "string" ? order.item.name : undefined;
+  const item = order?.item;
+  const itemName = item?.name;
+  const pictures = item?.pictures ?? [];
 
   const deadlinePassed = dispute.respondBy
     ? new Date(dispute.respondBy).getTime() <= now
@@ -154,7 +155,7 @@ export default function AdminDisputeDetailView({
         <div className="space-y-6 lg:col-span-2">
           <Card title="Buyer's complaint">
             <p className="text-sm leading-relaxed whitespace-pre-line text-charcoal/85">
-              {dispute.description || "No description given."}
+              {dispute.description || "The buyer did not add a description."}
             </p>
             <div className="mt-4">
               <p className="mb-2 text-xs font-semibold tracking-wider text-charcoal/60 uppercase">
@@ -253,6 +254,12 @@ export default function AdminDisputeDetailView({
                 </Field>
               )}
               {itemName && <Field label="Item">{itemName}</Field>}
+              {typeof item?.quantity === "number" && (
+                <Field label="Quantity">{item.quantity}</Field>
+              )}
+              {typeof item?.unit_price === "number" && (
+                <Field label="Unit price">{formatNaira(item.unit_price)}</Field>
+              )}
               <Field label="Amount">{formatNaira(order?.amount ?? 0)}</Field>
               {typeof order?.refundedAmount === "number" && order.refundedAmount > 0 && (
                 <Field label="Refunded">{formatNaira(order.refundedAmount)}</Field>
@@ -261,6 +268,33 @@ export default function AdminDisputeDetailView({
                 <Field label="Order status">{prettify(order.transactionStatus)}</Field>
               )}
             </dl>
+            {item?.description && (
+              <p className="mt-3 text-sm leading-relaxed text-charcoal/75">
+                {item.description}
+              </p>
+            )}
+            {pictures.length > 0 && (
+              <ul className="mt-4 grid grid-cols-2 gap-2">
+                {pictures.map((picture, index) => (
+                  <li key={picture.public_id ?? `${picture.url}-${index}`}>
+                    <a
+                      href={picture.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block overflow-hidden rounded-xl border border-soft-mint/60 bg-pale-sage"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={picture.url}
+                        alt={`${itemName ?? "Item"} photo ${index + 1}`}
+                        loading="lazy"
+                        className="aspect-square w-full object-cover"
+                      />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Card>
 
           <Card title="Buyer">
@@ -303,7 +337,7 @@ export default function AdminDisputeDetailView({
         <ResolveDisputeForm
           dispute={dispute}
           onCancel={() => setResolveOpen(false)}
-          onResolved={(message: string) => {
+          onResolved={(message) => {
             setResolveOpen(false);
             setToast(message);
           }}

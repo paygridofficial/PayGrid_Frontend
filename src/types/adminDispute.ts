@@ -3,7 +3,22 @@ export type DisputeOutcome = "release" | "refund" | "split";
 export type DisputeSortBy = "createdAt" | "updatedAt" | "status" | "respondBy";
 export type SortOrder = "asc" | "desc";
 
+export interface DisputePicture {
+  url: string;
+  public_id?: string;
+}
+
+export interface DisputeOrderItem {
+  name?: string;
+  description?: string;
+  quantity?: number;
+  unit_price?: number;
+  pictures?: DisputePicture[];
+  [key: string]: unknown;
+}
+
 export interface DisputeOrder {
+  _id?: string;
   reference: string;
   trackingId?: string;
   amount: number;
@@ -11,7 +26,7 @@ export interface DisputeOrder {
   client_name?: string;
   client_email?: string;
   client_phone?: string;
-  item?: Record<string, unknown>;
+  item?: DisputeOrderItem;
   transactionStatus?: string;
   refundedAmount?: number;
 }
@@ -39,18 +54,19 @@ export interface DisputeEvent {
 
 export interface AdminDispute {
   id: string;
+  /** Not sent by the API. Filled from order.reference when the response is normalised. */
   reference: string;
   order: DisputeOrder;
   status: DisputeStatus;
   reason: string;
-  description: string;
-  evidence: string[];
+  description?: string;
+  evidence?: string[];
   vendorResponse?: DisputeVendorResponse | null;
   respondBy?: string;
   resolution?: DisputeResolution | null;
   createdAt: string;
   phone?: string;
-  events: DisputeEvent[];
+  events?: DisputeEvent[];
 }
 
 export interface PageMeta {
@@ -80,3 +96,10 @@ export interface ResolveDisputeInput {
   refundAmount?: number;
   reason: string;
 }
+
+/** The dispute exactly as the API sends it (before normalising). */
+export type RawAdminDispute = Omit<AdminDispute, "id" | "reference"> & {
+  id?: string;
+  _id?: string;
+  reference?: string;
+};
