@@ -67,18 +67,18 @@ const Login = () => {
 
     setErrors({});
 
-        try {
+    try {
       const res = await login(formData).unwrap();
 
       // Unverified vendors go straight to the verification screen
-      const destination = res.user.isKycComplete
+      const destination = res.wallet.kycStatus
         ? "/dashboard"
         : "/dashboard/verification";
 
       setSuccessMessage(
-        res.user.isKycComplete
+        res.wallet.kycStatus
           ? "Login successful"
-          : "Login successful. Let's finish verifying your account."
+          : "Login successful. Let's finish verifying your account.",
       );
 
       setTimeout(() => {
@@ -88,7 +88,7 @@ const Login = () => {
       setErrors({
         form: getApiErrorMessage(
           err,
-          "We couldn't connect to sign you in. Please try again."
+          "We couldn't connect to sign you in. Please try again.",
         ),
       });
     }

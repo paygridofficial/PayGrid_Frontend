@@ -56,12 +56,23 @@ export interface ResetPasswordErrors {
 
 export type AuthUser = {
   id: string;
+  name: string;
   email: string;
-  businessName?: string;
   phoneNumber: string;
   isEmailVerified: boolean;
-  isKycComplete: boolean;
   role: string;
+};
+
+export type AuthWallet = {
+  _id: string;
+  businessId: string;
+  balance: number;
+  pendingBalance: number;
+  kycStatus: boolean;
+  currency: string;
+  walletStatus: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type LoginApiResponse = {
@@ -74,12 +85,16 @@ export type LoginApiResponse = {
     email: string;
     phone_number: string;
     isVerified: boolean;
-    isActivated: boolean;
     role: string;
   };
+  wallet: AuthWallet;
 };
 
-export type LoginResult = { accessToken: string; user: AuthUser };
+export type LoginResult = {
+  accessToken: string;
+  user: AuthUser;
+  wallet: AuthWallet;
+};
 
 export interface ApiMessageResponse {
   status: boolean;
