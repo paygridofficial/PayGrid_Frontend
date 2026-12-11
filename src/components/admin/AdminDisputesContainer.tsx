@@ -13,7 +13,6 @@ import type {
   DisputeStatus,
   SortOrder,
 } from "@/types/adminDispute";
-// import AdminDisputesView from "./AdminDisputesView";
 import AdminDisputesView from "./AdminDisputesView";
 import AdminLoader from "./AdminLoader";
 
