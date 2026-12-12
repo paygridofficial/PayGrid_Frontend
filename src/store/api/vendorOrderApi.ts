@@ -33,11 +33,11 @@ export const vendorOrderApi = baseApi.injectEndpoints({
       transformResponse: (res: OrderApiResponse) => toVendorOrder(res.data),
       providesTags: ["Order"],
     }),
-    markShipped: build.mutation<unknown, MarkShippedInput>({
-      query: ({ id, ...proof }) => ({
+        markShipped: build.mutation<unknown, MarkShippedInput>({
+      query: ({ id, courrier_name, courrier_phone }) => ({
         url: `transactions/ship/${encodeURIComponent(id)}`,
         method: "PATCH",
-        body: proof,
+        body: { courrier_name, courrier_phone },
       }),
       invalidatesTags: ["Order", "Payout"],
     }),
