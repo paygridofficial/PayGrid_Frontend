@@ -338,10 +338,10 @@ export default function VerificationView() {
       setIsAccountResolved(false);
       setVerifiedDetails({
         ...formData,
-        accountName: response.bank?.account_name ?? formData.accountName,
-        bankName: response.bank?.bank_name ?? formData.bankName,
-        bankCode: response.bank?.bank_code ?? formData.bankCode,
-        accountNumber: response.bank?.account_number ?? formData.accountNumber,
+        accountName: formData.accountName,
+        bankName: formData.bankName,
+        bankCode: formData.bankCode,
+        accountNumber: formData.accountNumber,
       });
     } catch (err) {
       setErrors({
