@@ -1,6 +1,6 @@
 import { formatNaira } from "@/lib/format";
 
-export const MIN_WITHDRAWAL = 1000; // PLACEHOLDER: confirm the real minimum
+export const MIN_WITHDRAWAL = 200; // PLACEHOLDER: confirm the real minimum
 
 export function validateWithdrawal(
   input: string,

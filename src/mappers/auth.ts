@@ -1,12 +1,13 @@
 import type { AuthUser, LoginApiResponse } from "@/types/auth";
 
-export function toAuthUser(data: LoginApiResponse["data"]): AuthUser {
+export function toAuthUser(data: LoginApiResponse): AuthUser {
   return {
-    id: data.id,
-    name: data.name,
-    email: data.email,
-    phoneNumber: data.phone_number,
-    isEmailVerified: data.isVerified,
-    role: data.role,
+    id: data.data.id,
+    name: data.data.name,
+    email: data.data.email,
+    phoneNumber: data.data.phone_number,
+    isEmailVerified: data.data.isVerified,
+    isKycComplete: data.wallet.kycStatus,
+    role: data.data.role,
   };
 }

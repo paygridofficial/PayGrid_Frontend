@@ -43,17 +43,17 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
-    lang="en"
-    className={`${bricolage.variable} ${inter.variable} h-full antialiased`}
+      lang="en"
+      className={`${bricolage.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
-  <Suspense fallback={null}>
-    <StoreProvider>
-      <SessionBootstrap>{children}</SessionBootstrap>
-      <PwaProvider />
-    </StoreProvider>
-  </Suspense>
-</body>
+        <Suspense fallback={null}>
+          <StoreProvider>
+            <SessionBootstrap>{children}</SessionBootstrap>
+            <PwaProvider />
+          </StoreProvider>
+        </Suspense>
+      </body>
     </html>
   );
 }

@@ -29,7 +29,7 @@ export const authApi = baseApi.injectEndpoints({
 
       transformResponse: (res: LoginApiResponse): LoginResult => ({
         accessToken: res.accessToken,
-        user: toAuthUser(res.data),
+        user: toAuthUser(res),
         wallet: res.wallet,
       }),
 
@@ -37,9 +37,7 @@ export const authApi = baseApi.injectEndpoints({
         try {
           const { data } = await queryFulfilled;
           dispatch(setCredientials(data));
-        } catch {
-          // Login failed. RTK Query exposes the error to the caller.
-        }
+        } catch {}
       },
     }),
 
