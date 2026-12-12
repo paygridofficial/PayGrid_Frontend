@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useAppSelector } from "@/store/hooks/useSelector";
 import { useGetAdminDisputeQuery } from "@/store/api/adminDisputesApi";
 import AdminDisputeDetailView from "./AdminDisputeDetailView";
-import AdminLoader from "./AdminLoader";
+import AdminLoader from "./AdminLoader"
 
 export default function AdminDisputeDetailContainer({ id }: { id: string }) {
   const sessionStatus = useAppSelector((state) => state.session.status);
