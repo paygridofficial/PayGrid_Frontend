@@ -62,7 +62,7 @@ export type TrackedOrder = {
 /* ---- API shapes ---- */
 
 // Step 1: POST /transactions/track (emails a code to the email used at payment)
-export type TrackOrderInput = { trackingId: string };
+export type TrackOrderInput = { trackingId: string; email?: string };
 
 // Step 2: POST /transactions/verify (returns the order; the code is then used up)
 export type VerifyTrackedOrderInput = { email: string; otp: string };
