@@ -7,7 +7,7 @@ export function toAuthUser(data: LoginApiResponse): AuthUser {
     email: data.data.email,
     phoneNumber: data.data.phone_number,
     isEmailVerified: data.data.isVerified,
-    isKycComplete: data.wallet.kycStatus,
+    isKycComplete: data.wallet?.kycStatus ?? false,
     role: data.data.role,
   };
 }

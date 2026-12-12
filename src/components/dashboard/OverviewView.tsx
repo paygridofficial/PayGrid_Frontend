@@ -4,6 +4,7 @@ import type { OverviewData } from "@/types/overview";
 import FirstRequestCard from "./FirstRequestCard";
 import StatCard from "./StatCard";
 import VerificationBanner from "./VerificationBanner";
+import { ShieldCheck } from "lucide-react";
 
 function isNewVendor(data: OverviewData): boolean {
   return (
@@ -153,12 +154,16 @@ export default function OverviewView({ data }: { data: OverviewData }) {
                 ))}
               </div>
             ) : (
-              <div className="rounded-xl border border-deep-teal/10 p-6 text-center">
-                <p className="text-sm font-medium text-deep-teal">
+              <div className="rounded-xl shadow-xs bg-white p-10 text-center">
+                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-soft-mint/65 bg-pale-sage/65 text-ocean-teal">
+                  <ShieldCheck className="h-4 w-4" />
+                </div>
+
+                <p className="mt-2.5 text-sm font-medium text-deep-teal">
                   No disputes to attend to.
                 </p>
                 <p className="mt-1 text-xs text-charcoal/60">
-                  You're all caught up!
+                  You&apos;re all caught up!
                 </p>
               </div>
             )}

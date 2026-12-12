@@ -3,6 +3,7 @@
 import { useAppSelector } from "@/store/hooks/useSelector";
 import { useGetDisputeQuery } from "@/store/api/disputesApi";
 import DisputeDetailView from "./DisputeDetailView";
+import { Loader2 } from "lucide-react";
 
 export default function DisputeDetailContainer({ id }: { id: string }) {
   const status = useAppSelector((state) => state.session.status);
@@ -30,14 +31,19 @@ export default function DisputeDetailContainer({ id }: { id: string }) {
 
   if (!data) {
     return (
-      <div role="status" aria-busy="true" className="space-y-3">
+      <div
+        role="status"
+        aria-busy="true"
+        className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-2xl border border-soft-mint/60 bg-warm-ivory p-8 text-center"
+      >
+        <Loader2
+          aria-hidden="true"
+          className="h-7 w-7 animate-spin text-ocean-teal"
+        />
+        <p className="font-mono text-xs font-medium text-charcoal/70">
+          Loading dispute...
+        </p>
         <span className="sr-only">Loading dispute</span>
-        {[0, 1, 2].map((i) => (
-          <div
-            key={i}
-            className="h-28 animate-pulse rounded-2xl bg-charcoal/8"
-          />
-        ))}
       </div>
     );
   }

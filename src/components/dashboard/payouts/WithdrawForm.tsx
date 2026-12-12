@@ -8,6 +8,7 @@ import { getApiErrorMessage } from "@/lib/errors";
 import { validateWithdrawal } from "@/validation/payout";
 import { useCreatePayoutMutation } from "@/store/api/payoutsApi";
 import type { Payout } from "@/types/payout";
+import WithdrawResult from "./WithdrawResult";
 
 export default function WithdrawForm({
   available,
@@ -22,43 +23,9 @@ export default function WithdrawForm({
   const [error, setError] = useState<string | undefined>();
   const [created, setCreated] = useState<Payout | null>(null);
 
-  // Step 3: the result.
+  // Step 3: the result, which follows the payout until it settles.
   if (created) {
-    return (
-      <div role="status" className="space-y-4">
-        <div>
-          <h3 className="font-heading text-lg font-bold text-charcoal">
-            Withdrawal requested
-          </h3>
-          <p className="mt-1 text-sm text-charcoal/70">
-            Your payout is being processed. You can follow it on this page.
-          </p>
-        </div>
-        <dl className="space-y-1 text-sm">
-          <div className="flex justify-between">
-            <dt className="text-charcoal/65">Amount</dt>
-            <dd className="tabular-nums">{formatNaira(created.amount)}</dd>
-          </div>
-          <div className="flex justify-between">
-            <dt className="text-charcoal/65">Fee</dt>
-            <dd className="tabular-nums">{formatNaira(created.fee)}</dd>
-          </div>
-          <div className="flex justify-between font-bold">
-            <dt>You receive</dt>
-            <dd className="tabular-nums text-deep-teal">
-              {formatNaira(created.netAmount)}
-            </dd>
-          </div>
-          <div className="flex justify-between">
-            <dt className="text-charcoal/65">Reference</dt>
-            <dd className="font-mono">{created.reference}</dd>
-          </div>
-        </dl>
-        <Button type="button" variant="primary" size="md" onClick={onDone}>
-          Done
-        </Button>
-      </div>
-    );
+    return <WithdrawResult payout={created} onDone={onDone} />;
   }
 
   const handleContinue = (e: React.FormEvent<HTMLFormElement>) => {

@@ -9,8 +9,6 @@ import type {
   PayoutsQuery,
 } from "@/types/payout";
 
-// The query parameters (page, limit, status) and the list and detail response
-// shapes come from the backend. CONFIRM THE PATHS in Swagger: they are guesses.
 export const payoutsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getPayouts: build.query<PayoutsPage, PayoutsQuery>({
@@ -25,19 +23,25 @@ export const payoutsApi = baseApi.injectEndpoints({
       providesTags: ["Payout"],
     }),
 
-    // Takes the payout's id.
     getPayout: build.query<Payout, string>({
-      query: (id) => `/payouts/${encodeURIComponent(id)}`, // CONFIRM
+      query: (id) => `/payouts/${encodeURIComponent(id)}`,
       transformResponse: (res: ApiPayoutResponse) => toPayout(res.data),
       providesTags: ["Payout"],
     }),
 
-    // Takes only the amount: the bank account comes from the vendor's verification.
     createPayout: build.mutation<Payout, CreatePayoutInput>({
-      query: (body) => ({ url: "/payouts", method: "POST", body }), // CONFIRM
-      // CONFIRM: assumes the response has the same shape as get-one.
+      query: (body) => ({ url: "/payouts", method: "POST", body }),
       transformResponse: (res: ApiPayoutResponse) => toPayout(res.data),
-      // Refreshes the balance on the overview as well, if that endpoint provides these tags.
+      invalidatesTags: ["Payout", "Order"],
+    }),
+
+    verifyPayout: build.mutation<Payout, string>({
+      query: (reference) => ({
+        url: "/payouts/verify",
+        method: "GET",
+        params: { reference },
+      }),
+      transformResponse: (res: ApiPayoutResponse) => toPayout(res.data),
       invalidatesTags: ["Payout", "Order"],
     }),
   }),
@@ -47,4 +51,5 @@ export const {
   useGetPayoutsQuery,
   useGetPayoutQuery,
   useCreatePayoutMutation,
+  useVerifyPayoutMutation,
 } = payoutsApi;

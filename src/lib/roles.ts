@@ -12,6 +12,10 @@ export function homeFor(
   user?: { role?: string; isKycComplete?: boolean } | null,
 ): string {
   if (isAdminRole(user?.role)) return ADMIN_HOME;
-  if (user && !user.isKycComplete) return "/dashboard/verification";
+
+  if (user && !user.isKycComplete) {
+    return "/dashboard/verification";
+  }
+
   return "/dashboard";
 }

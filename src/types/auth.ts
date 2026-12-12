@@ -58,7 +58,7 @@ export type AuthUser = {
   id: string;
   name: string;
   email: string;
-  phoneNumber: string;
+  phoneNumber: string | null;
   isEmailVerified: boolean;
   isKycComplete: boolean;
   role: string;
@@ -84,27 +84,38 @@ export type LoginApiResponse = {
     id: string;
     name: string;
     email: string;
-    phone_number: string;
+    phone_number: string | null;
+    address?: string | null;
     isVerified: boolean;
     role: string;
   };
-  wallet: AuthWallet;
+  wallet: AuthWallet | null;
 };
 
 export type LoginResult = {
   accessToken: string;
   user: AuthUser;
-  wallet: AuthWallet;
+  wallet: AuthWallet | null;
 };
 
 export interface ApiMessageResponse {
   status: boolean;
   message: string;
 }
+
 export interface KycApiMessageResponse {
   status: boolean;
-  message: {
+  message: string;
+  data: {
     message: string;
+    first_name: string;
+    last_name: string;
+    bank: {
+      bank_name: string;
+      bank_code: string;
+      account_number: string;
+      account_name: string;
+    };
     wallet: AuthWallet;
   };
 }

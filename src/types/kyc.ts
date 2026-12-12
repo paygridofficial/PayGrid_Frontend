@@ -41,3 +41,24 @@ export interface KycUploadPayload {
     bank_code: string;
   };
 }
+
+export interface ResolveBankAccountPayload {
+  bank: {
+    bank_code: string;
+    account_number: string;
+  };
+}
+
+export type ResolveBankAccountResponse = {
+  status: boolean;
+  message: string;
+  data: {
+    message: string;
+    bank: {
+      bank_name: string;
+      bank_code: string;
+      account_number: string;
+      account_name: string;
+    };
+  };
+};
