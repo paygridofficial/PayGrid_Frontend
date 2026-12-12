@@ -24,7 +24,6 @@ export default function MarkShippedForm({
   const [values, setValues] = useState<ShippingValues>({
     courierName: "",
     phone: "",
-    trackingNumber: "",
   });
   const [errors, setErrors] = useState<Errors>({});
 
@@ -44,9 +43,8 @@ export default function MarkShippedForm({
     try {
       await markShipped({
         id,
-        courierName: values.courierName.trim() || undefined,
-        phone: values.phone.trim() || undefined,
-        trackingNumber: values.trackingNumber.trim() || undefined,
+        courrier_name: values.courierName.trim(),
+        courrier_phone: values.phone.trim(),
       }).unwrap();
       // The order is refetched automatically and this form is replaced.
     } catch (err) {
@@ -66,7 +64,7 @@ export default function MarkShippedForm({
         {deliveryDays !== null
           ? ` (${deliveryDays} ${deliveryDays === 1 ? "day" : "days"})`
           : ""}
-        . Shipping details are optional, but they help your case if the buyer
+        . Courier details are required, and they help your case if the buyer
         reports a problem.
       </p>
 
@@ -82,7 +80,7 @@ export default function MarkShippedForm({
       <Input
         id="ship-courier"
         name="courierName"
-        label="Courier or rider name (optional)"
+        label="Courier or rider name"
         value={values.courierName}
         error={errors.courierName}
         disabled={isLoading}
@@ -93,21 +91,12 @@ export default function MarkShippedForm({
         id="ship-phone"
         name="phone"
         type="tel"
-        label="Courier or rider phone (optional)"
+        label="Courier or rider phone"
         value={values.phone}
         error={errors.phone}
         disabled={isLoading}
         onChange={(e) => setField("phone", e.target.value)}
         placeholder="08012345678"
-      />
-      <Input
-        id="ship-tracking"
-        name="trackingNumber"
-        label="Waybill or tracking number (optional)"
-        value={values.trackingNumber}
-        error={errors.trackingNumber}
-        disabled={isLoading}
-        onChange={(e) => setField("trackingNumber", e.target.value)}
       />
 
       <Button

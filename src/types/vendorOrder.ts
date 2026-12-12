@@ -58,9 +58,11 @@ export type VendorOrder = {
 
 export type OrdersPage = { orders: VendorOrder[]; meta: ApiPageMeta };
 
+export interface IShippedInterface {
+  courrier_name: string;
+  courrier_phone: string;
+}
+
 export type MarkShippedInput = {
   id: string;
-  courierName?: string;
-  phone?: string;
-  trackingNumber?: string;
-};
+} & IShippedInterface;
