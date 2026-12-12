@@ -93,12 +93,11 @@ const Login = () => {
           : "Login successful.",
       );
 
-      setTimeout(() => {
-        pauseGuestRedirect(false);
-        router.push(destination);
-      }, 3000);
+      pauseGuestRedirect(false);
+      router.replace(destination);
     } catch (err) {
       pauseGuestRedirect(false);
+
       setErrors({
         form: getApiErrorMessage(
           err,

@@ -1,6 +1,6 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
+import { Loader2, RefreshCw } from "lucide-react";
 import { useGetOrdersQuery } from "@/store/api/vendorOrderApi";
 import { useAppSelector } from "@/store/hooks/useSelector";
 import OrdersView from "./OrdersView";
@@ -37,21 +37,16 @@ export default function OrdersContainer() {
       <div
         role="status"
         aria-busy="true"
-        className="space-y-3 rounded-2xl border border-soft-mint/60 bg-warm-ivory p-4"
+        className="flex min-h-56 flex-col items-center justify-center gap-3 bg-warm-ivory p-8 text-center"
       >
+        <Loader2
+          aria-hidden="true"
+          className="h-7 w-7 animate-spin text-ocean-teal"
+        />
+        <p className="font-mono text-xs font-medium text-charcoal/70">
+          Loading orders...
+        </p>
         <span className="sr-only">Loading orders</span>
-        {[0, 1, 2].map((i) => (
-          <div
-            key={i}
-            className="flex animate-pulse items-center justify-between gap-4 rounded-xl border border-soft-mint/40 bg-pale-sage/45 px-4 py-3.5"
-          >
-            <div className="min-w-0 flex-1 space-y-2">
-              <div className="h-4 w-40 rounded-md bg-deep-teal/15" />
-              <div className="h-3 w-56 rounded-md bg-deep-teal/10" />
-            </div>
-            <div className="h-6 w-20 shrink-0 rounded-full bg-ocean-teal/15" />
-          </div>
-        ))}
       </div>
     );
   }

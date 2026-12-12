@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatNaira } from "@/lib/format";
 import type { Payout } from "@/types/payout";
 import PayoutStatusBadge from "./PayoutStatusBadge";
+import PayoutStatusChecker from "./PayoutStatusChecker";
 
 const dateFormat = new Intl.DateTimeFormat("en-NG", {
   weekday: "short",
@@ -54,13 +55,23 @@ export default function PayoutDetailView({ payout }: { payout: Payout }) {
         <p className="font-mono text-sm text-charcoal/70">{payout.reference}</p>
       </header>
 
-      {payout.status === "failed" && payout.failureReason && (
-        <p
+      {payout.status === "pending" && (
+        <PayoutStatusChecker reference={payout.reference} />
+      )}
+
+      {payout.status === "failed" && (
+        <div
           role="alert"
           className="rounded-xl border border-error/40 bg-error-soft px-4 py-3 text-sm text-error"
         >
-          {payout.failureReason}
-        </p>
+          <p className="font-semibold">
+            This payout failed. The full amount has been returned to your
+            balance.
+          </p>
+          {payout.failureReason && (
+            <p className="mt-1">{payout.failureReason}</p>
+          )}
+        </div>
       )}
 
       <section
