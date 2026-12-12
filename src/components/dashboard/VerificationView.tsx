@@ -25,6 +25,8 @@ import {
   validateKycForm,
 } from "@/validation/kyc";
 import OpenCreateRequestButton from "./OpenCreateRequestButton";
+import { useAppDispatch } from "@/store/hooks/useDispatch";
+import { setWallet } from "@/store/slices/sessionSlice";
 
 const INITIAL_VALUES: KycFormValues = {
   firstname: "",
@@ -102,6 +104,7 @@ const Section = ({
 export default function VerificationView() {
   const user = useAppSelector((state) => state.session.user);
   const wallet = useAppSelector((state) => state.session.wallet);
+  const dispatch = useAppDispatch();
   const [uploadKyc, { isLoading: isSubmitting }] = useUploadKycMutation();
   const logos = useBankLogos();
 
@@ -180,7 +183,9 @@ export default function VerificationView() {
     setErrors({});
 
     try {
-      await uploadKyc(toKycPayload(formData)).unwrap();
+      const response = await uploadKyc(toKycPayload(formData)).unwrap();
+      dispatch(setWallet(response.message.wallet));
+
       setFormData(INITIAL_VALUES);
     } catch (err) {
       setErrors({

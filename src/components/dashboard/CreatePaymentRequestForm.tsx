@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ImagePlus, Trash2, UploadCloud } from "lucide-react";
+import { CheckCircle2, ImagePlus, Trash2, UploadCloud } from "lucide-react";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import { useCreatePaymentRequestMutation } from "@/store/api/paymentRequestsApi";
@@ -199,7 +199,7 @@ export default function CreatePaymentRequestForm({
       {errors.form && (
         <div
           role="alert"
-          className="rounded-xl border border-error/40 bg-error-soft px-4 py-2.5 text-xs font-medium text-error"
+          className="rounded-xl border border-error/30 bg-error-soft px-4 py-2.5 text-xs font-medium text-error"
         >
           {errors.form}
         </div>
@@ -230,7 +230,7 @@ export default function CreatePaymentRequestForm({
           disabled={isLoading}
           onChange={(e) => setField("description", e.target.value)}
           placeholder="Condition, delivery details, or buyer notes..."
-          className="w-full rounded-xl border border-soft-mint/60 bg-warm-ivory px-3.5 py-2.5 text-sm text-charcoal placeholder:text-charcoal/40 focus:border-ocean-teal focus:outline-none"
+          className="w-full rounded-xl border border-soft-mint/65 bg-warm-ivory px-3.5 py-2.5 text-sm text-charcoal placeholder:text-charcoal/40 focus:border-ocean-teal focus:outline-none"
         />
       </div>
 
@@ -270,7 +270,7 @@ export default function CreatePaymentRequestForm({
       </div>
 
       {total > 0 && (
-        <div className="flex items-center justify-between rounded-xl border border-soft-mint/50 bg-pale-sage/55 px-4 py-2.5">
+        <div className="flex items-center justify-between rounded-xl border border-soft-mint/60 bg-pale-sage/55 px-4 py-2.5">
           <span className="text-xs font-medium text-charcoal/75">
             Buyer escrow total
           </span>
@@ -280,7 +280,7 @@ export default function CreatePaymentRequestForm({
         </div>
       )}
 
-      {/* Multi-Photo Upload Zone */}
+      {/* Multi-Photo Upload */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <label
@@ -289,23 +289,16 @@ export default function CreatePaymentRequestForm({
           >
             Item photos{PICTURES_REQUIRED ? "" : " (optional)"}
           </label>
-          <div className="flex items-center gap-3">
-            {pictures.length > 0 && (
-              <>
-                <span className="font-mono text-xs font-medium text-ocean-teal tabular-nums">
-                  {pictures.length} {pictures.length === 1 ? "photo" : "photos"}
-                </span>
-                <button
-                  type="button"
-                  onClick={clearAllPictures}
-                  disabled={isLoading}
-                  className="text-xs font-medium text-charcoal/65 underline-offset-2 transition-colors hover:text-charcoal hover:underline disabled:opacity-50"
-                >
-                  Clear all
-                </button>
-              </>
-            )}
-          </div>
+          {pictures.length > 0 && (
+            <button
+              type="button"
+              onClick={clearAllPictures}
+              disabled={isLoading}
+              className="text-xs font-semibold text-charcoal/65 underline-offset-2 transition-colors hover:text-deep-teal hover:underline disabled:opacity-50"
+            >
+              Clear all
+            </button>
+          )}
         </div>
 
         <input
@@ -334,15 +327,15 @@ export default function CreatePaymentRequestForm({
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-6 text-center transition-colors ${
+          className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-5 text-center transition-colors ${
             isDragging
-              ? "border-ocean-teal bg-pale-sage/80"
+              ? "border-ocean-teal bg-pale-sage/85"
               : errors.pictures
-                ? "border-error/60 bg-error-soft/40 hover:bg-error-soft/60"
-                : "border-soft-mint/75 bg-pale-sage/35 hover:border-ocean-teal/60 hover:bg-pale-sage/55"
+                ? "border-error/50 bg-error-soft/45 hover:bg-error-soft/65"
+                : "border-soft-mint/80 bg-pale-sage/35 hover:border-ocean-teal/65 hover:bg-pale-sage/55"
           } ${isLoading ? "cursor-not-allowed opacity-60" : ""}`}
         >
-          <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-deep-teal/10 text-deep-teal">
+          <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl border border-soft-mint/65 bg-warm-ivory text-ocean-teal">
             {isDragging ? (
               <UploadCloud className="h-5 w-5 text-ocean-teal" />
             ) : (
@@ -357,7 +350,7 @@ export default function CreatePaymentRequestForm({
                 ? "Add more photos"
                 : "Click to select or drag & drop photos"}
           </p>
-          <p className="mt-1 text-xs text-charcoal/65">
+          <p className="mt-1 font-mono text-[11px] text-charcoal/65">
             Select multiple images at once · JPG, PNG, or WebP
           </p>
         </div>
@@ -368,60 +361,63 @@ export default function CreatePaymentRequestForm({
           </p>
         )}
 
-        {/* Uploaded Image Preview Grid */}
+        {/* Compact Row File Previews */}
         {pictures.length > 0 && (
-          <ul className="grid grid-cols-2 gap-2.5 pt-1 sm:grid-cols-3">
+          <ul className="space-y-2 pt-1">
             <AnimatePresence initial={false}>
-              {pictures.map((p, index) => (
+              {pictures.map((p) => (
                 <motion.li
                   key={p.id}
                   layout={!prefersReducedMotion}
-                  initial={
-                    prefersReducedMotion
-                      ? false
-                      : { opacity: 0, scale: 0.94, y: 6 }
-                  }
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
                   exit={
                     prefersReducedMotion
                       ? { opacity: 0 }
-                      : { opacity: 0, scale: 0.92 }
+                      : { opacity: 0, y: -4 }
                   }
-                  transition={{ duration: 0.2, ease: FORM_EASE }}
-                  className="group relative overflow-hidden rounded-xl border border-soft-mint/60 bg-pale-sage/40"
+                  transition={{ duration: 0.18, ease: FORM_EASE }}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-soft-mint/65 bg-warm-ivory px-3 py-2.5"
                 >
-                  <div className="relative aspect-square w-full overflow-hidden bg-deep-teal/5">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={p.url}
-                      alt={p.file.name}
-                      className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-103"
-                    />
-                    <span className="absolute top-2 left-2 rounded-md bg-deep-teal/85 px-1.5 py-0.5 font-mono text-[10px] font-medium text-warm-ivory">
-                      #{index + 1}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removePicture(p.id);
-                      }}
-                      disabled={isLoading}
-                      aria-label={`Remove ${p.file.name}`}
-                      className="absolute top-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-charcoal/80 text-warm-ivory transition-colors hover:bg-error disabled:opacity-50"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-soft-mint/50 bg-pale-sage/60">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={p.url}
+                        alt={p.file.name}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-deep-teal">
+                        {p.file.name}
+                      </p>
+                      <div className="mt-0.5 flex items-center gap-1.5 text-xs text-charcoal/60">
+                        <span className="font-mono tabular-nums">
+                          {formatFileSize(p.file.size)}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="inline-flex items-center gap-1 font-medium text-success">
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                          Ready
+                        </span>
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="border-t border-soft-mint/40 bg-warm-ivory/90 px-2.5 py-1.5">
-                    <p className="truncate text-xs font-medium text-charcoal">
-                      {p.file.name}
-                    </p>
-                    <p className="font-mono text-[10px] text-charcoal/55 tabular-nums">
-                      {formatFileSize(p.file.size)}
-                    </p>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removePicture(p.id);
+                    }}
+                    disabled={isLoading}
+                    aria-label={`Remove ${p.file.name}`}
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-charcoal/55 transition-colors hover:bg-error-soft hover:text-error disabled:opacity-50"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
                 </motion.li>
               ))}
             </AnimatePresence>

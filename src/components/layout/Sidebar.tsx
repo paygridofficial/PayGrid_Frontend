@@ -30,11 +30,11 @@ import { useHydrated } from "@/lib/useHydrated";
 
 export const NAV_ITEMS = [
   { label: "Overview", href: "/dashboard", icon: LayoutDashboard, exact: true },
-  {
-    label: "Payment requests",
-    href: "/dashboard/payment-requests",
-    icon: Link2,
-  },
+  // {
+  //   label: "Payment requests",
+  //   href: "/dashboard/payment-links",
+  //   icon: Link2,
+  // },
   { label: "Orders", href: "/dashboard/orders", icon: Package },
   { label: "Payouts", href: "/dashboard/payouts", icon: Wallet },
   { label: "Disputes", href: "/dashboard/disputes", icon: ShieldAlert },
@@ -47,7 +47,7 @@ export const ACCOUNT_ITEMS = [
 
 const MOBILE_TAB_ITEMS = [
   { label: "Home", href: "/dashboard", icon: LayoutDashboard, exact: true },
-  { label: "Requests", href: "/dashboard/payment-requests", icon: Link2 },
+  // { label: "Requests", href: "/dashboard/payment-links", icon: Link2 },
   { label: "Orders", href: "/dashboard/orders", icon: Package },
   { label: "Payouts", href: "/dashboard/payouts", icon: Wallet },
 ];
@@ -98,7 +98,7 @@ const Sidebar = () => {
       {moreOpen && (
         <div
           onClick={() => setMoreOpen(false)}
-          className="fixed inset-0 z-40 bg-charcoal/55 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-40 bg-charcoal/60 backdrop-blur-[2px] lg:hidden"
           aria-hidden="true"
         />
       )}
@@ -117,14 +117,14 @@ const Sidebar = () => {
 
         <div className="mb-3 flex items-center justify-between border-b border-soft-mint/15 pb-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-soft-mint/20 font-heading text-xs font-bold text-soft-mint">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-soft-mint/25 bg-ocean-teal/40 font-heading text-xs font-bold text-soft-mint">
               {getInitials(user?.name)}
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-warm-ivory">
                 {user?.name || "User"}
               </p>
-              <p className="truncate text-[11px] text-pale-sage/65">
+              <p className="truncate font-mono text-[11px] text-pale-sage/65">
                 {maskEmail(user?.email)}
               </p>
             </div>
@@ -134,7 +134,7 @@ const Sidebar = () => {
             type="button"
             onClick={() => setMoreOpen(false)}
             aria-label="Close more menu"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-soft-mint/15 bg-ocean-teal/25 text-pale-sage hover:bg-ocean-teal/45 hover:text-warm-ivory"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-soft-mint/15 bg-ocean-teal/25 text-pale-sage transition-colors hover:bg-ocean-teal/45 hover:text-warm-ivory"
           >
             <X className="h-4 w-4" />
           </button>
@@ -187,7 +187,7 @@ const Sidebar = () => {
             type="button"
             onClick={handleLogout}
             disabled={isLoggingOut}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-soft-mint/15 bg-ocean-teal/20 px-3.5 py-2.5 text-sm font-medium text-pale-sage/90 transition-colors hover:bg-ocean-teal/40 hover:text-warm-ivory"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-soft-mint/15 bg-ocean-teal/25 px-3.5 py-2.5 text-sm font-medium text-pale-sage/90 transition-colors hover:bg-ocean-teal/45 hover:text-warm-ivory disabled:opacity-50"
           >
             <LogOut className="h-4 w-4 text-soft-mint" />
             <span>Sign out</span>
@@ -326,7 +326,7 @@ const Sidebar = () => {
                 onClick={toggleCollapsed}
                 aria-expanded={!collapsed}
                 aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                className="group relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-soft-mint/15 bg-ocean-teal/25 text-pale-sage/80 transition-colors hover:bg-ocean-teal/50 hover:text-warm-ivory"
+                className="group relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-soft-mint/15 bg-ocean-teal/25 text-pale-sage/80 transition-colors hover:border-soft-mint/30 hover:bg-ocean-teal/50 hover:text-warm-ivory"
               >
                 {collapsed ? (
                   <PanelLeftOpen className="h-4 w-4 text-soft-mint" />
@@ -337,7 +337,7 @@ const Sidebar = () => {
                 {collapsed && (
                   <span
                     role="tooltip"
-                    className="pointer-events-none absolute left-full z-50 ml-3 flex items-center whitespace-nowrap rounded-lg border border-soft-mint/30 bg-deep-teal px-2.5 py-1.5 font-sans text-xs font-semibold text-warm-ivory opacity-0 shadow-lg transition-all duration-150 -translate-x-1 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                    className="pointer-events-none absolute left-full z-50 ml-3 flex -translate-x-1 items-center whitespace-nowrap rounded-lg border border-soft-mint/30 bg-deep-teal px-2.5 py-1.5 font-sans text-xs font-semibold text-warm-ivory opacity-0 shadow-lg transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
                   >
                     <span
                       aria-hidden="true"
@@ -354,13 +354,13 @@ const Sidebar = () => {
           <div className="space-y-1">
             {!collapsed ? (
               <div className="mb-2 flex items-center gap-2 px-3">
-                <span className="h-1 w-1 rounded-full bg-soft-mint/65" />
+                <span className="h-1 w-1 rounded-full bg-soft-mint/70" />
                 <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-pale-sage/60">
                   Workspace
                 </p>
               </div>
             ) : (
-              <div className="mx-auto mb-2 h-px w-6 bg-soft-mint/15" />
+              <div className="mx-auto mb-2.5 h-px w-6 bg-soft-mint/15" />
             )}
 
             {NAV_ITEMS.map((item) => {
@@ -401,14 +401,15 @@ const Sidebar = () => {
                   </span>
 
                   {!collapsed && isActive ? (
-                    <ChevronRight className="h-4 w-4 shrink-0 text-soft-mint" />
-                  ) : null}
+                    <></>
+                  ) : // <ChevronRight className="h-4 w-4 shrink-0 text-soft-mint" />
+                  null}
 
                   {/* Floating Label Pill on Collapsed Hover / Focus */}
                   {collapsed && (
                     <span
                       role="tooltip"
-                      className="pointer-events-none absolute left-full z-50 ml-3 flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-soft-mint/30 bg-deep-teal px-3 py-1.5 font-sans text-xs font-semibold text-warm-ivory opacity-0 shadow-lg transition-all duration-150 -translate-x-1 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                      className="pointer-events-none absolute left-full z-50 ml-3 flex -translate-x-1 items-center gap-1.5 whitespace-nowrap rounded-lg border border-soft-mint/30 bg-deep-teal px-3 py-1.5 font-sans text-xs font-semibold text-warm-ivory opacity-0 shadow-lg transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
                     >
                       <span
                         aria-hidden="true"
@@ -427,13 +428,15 @@ const Sidebar = () => {
 
           {/* Secondary Navigation */}
           <div className="mt-4 space-y-1 border-t border-soft-mint/15 pt-3.5">
-            {!collapsed && (
+            {!collapsed ? (
               <div className="mb-2 flex items-center gap-2 px-3">
                 <span className="h-1 w-1 rounded-full bg-pale-sage/45" />
                 <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-pale-sage/60">
                   System
                 </p>
               </div>
+            ) : (
+              <div className="mx-auto mb-2.5 h-px w-6 bg-soft-mint/15" />
             )}
             {ACCOUNT_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -470,7 +473,7 @@ const Sidebar = () => {
                   {collapsed && (
                     <span
                       role="tooltip"
-                      className="pointer-events-none absolute left-full z-50 ml-3 flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-soft-mint/30 bg-deep-teal px-3 py-1.5 font-sans text-xs font-semibold text-warm-ivory opacity-0 shadow-lg transition-all duration-150 -translate-x-1 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                      className="pointer-events-none absolute left-full z-50 ml-3 flex -translate-x-1 items-center gap-1.5 whitespace-nowrap rounded-lg border border-soft-mint/30 bg-deep-teal px-3 py-1.5 font-sans text-xs font-semibold text-warm-ivory opacity-0 shadow-lg transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
                     >
                       <span
                         aria-hidden="true"
@@ -495,7 +498,7 @@ const Sidebar = () => {
           }`}
         >
           <div
-            className={`flex items-center rounded-xl border border-soft-mint/15 bg-deep-teal/70 p-2 ${
+            className={`flex items-center rounded-xl border border-soft-mint/15 bg-deep-teal/75 p-2 ${
               collapsed ? "flex-col gap-2" : "justify-between gap-2"
             }`}
           >
@@ -504,7 +507,7 @@ const Sidebar = () => {
                 collapsed ? "justify-center" : "gap-2.5"
               }`}
             >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-soft-mint/20 font-heading text-xs font-bold text-soft-mint">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-soft-mint/20 bg-soft-mint/15 font-heading text-xs font-bold text-soft-mint">
                 {getInitials(user?.name)}
               </div>
               {!collapsed && (
@@ -512,7 +515,7 @@ const Sidebar = () => {
                   <p className="truncate text-sm font-semibold text-warm-ivory">
                     {user?.name || "User"}
                   </p>
-                  <p className="truncate text-[11px] text-pale-sage/65">
+                  <p className="truncate font-mono text-[11px] text-pale-sage/65">
                     {maskEmail(user?.email)}
                   </p>
                 </div>
@@ -521,7 +524,7 @@ const Sidebar = () => {
               {collapsed && (
                 <div
                   role="tooltip"
-                  className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-lg border border-soft-mint/30 bg-deep-teal px-3 py-2 text-left opacity-0 shadow-lg transition-all duration-150 -translate-x-1 group-hover:translate-x-0 group-hover:opacity-100"
+                  className="pointer-events-none absolute left-full z-50 ml-3 -translate-x-1 whitespace-nowrap rounded-lg border border-soft-mint/30 bg-deep-teal px-3 py-2 text-left opacity-0 shadow-lg transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100"
                 >
                   <span
                     aria-hidden="true"
@@ -530,7 +533,7 @@ const Sidebar = () => {
                   <p className="text-xs font-semibold text-warm-ivory">
                     {user?.name || "User"}
                   </p>
-                  <p className="text-[11px] text-pale-sage/70">
+                  <p className="font-mono text-[11px] text-pale-sage/70">
                     {maskEmail(user?.email)}
                   </p>
                 </div>
@@ -542,14 +545,14 @@ const Sidebar = () => {
               aria-label="Sign out"
               onClick={handleLogout}
               disabled={isLoggingOut}
-              className="group relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-pale-sage/75 transition-colors hover:bg-ocean-teal/50 hover:text-warm-ivory"
+              className="group relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-pale-sage/75 transition-colors hover:bg-ocean-teal/50 hover:text-warm-ivory disabled:opacity-50"
             >
               <LogOut className="h-4 w-4" />
 
               {collapsed && (
                 <span
                   role="tooltip"
-                  className="pointer-events-none absolute left-full z-50 ml-3 flex items-center whitespace-nowrap rounded-lg border border-soft-mint/30 bg-deep-teal px-2.5 py-1.5 font-sans text-xs font-semibold text-warm-ivory opacity-0 shadow-lg transition-all duration-150 -translate-x-1 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                  className="pointer-events-none absolute left-full z-50 ml-3 flex -translate-x-1 items-center whitespace-nowrap rounded-lg border border-soft-mint/30 bg-deep-teal px-2.5 py-1.5 font-sans text-xs font-semibold text-warm-ivory opacity-0 shadow-lg transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
                 >
                   <span
                     aria-hidden="true"

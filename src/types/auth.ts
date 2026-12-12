@@ -60,6 +60,7 @@ export type AuthUser = {
   email: string;
   phoneNumber: string;
   isEmailVerified: boolean;
+  isKycComplete: boolean;
   role: string;
 };
 
@@ -100,6 +101,18 @@ export interface ApiMessageResponse {
   status: boolean;
   message: string;
 }
+export interface KycApiMessageResponse {
+  status: boolean;
+  message: {
+    message: string;
+    wallet: AuthWallet;
+  };
+}
+
+export type KycUploadResult = {
+  message: string;
+  wallet: AuthWallet;
+};
 
 export interface VerifyOtpPayload {
   email: string;
