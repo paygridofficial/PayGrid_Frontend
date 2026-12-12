@@ -109,7 +109,7 @@ export default function OtpForm() {
     if (cooldown > 0 || isResending) return;
     setFormError(undefined);
     try {
-      await requestCode({ trackingId: reference }).unwrap();
+      await requestCode({ trackingId: reference, email }).unwrap();
       setNotice("A new code has been sent to the email used for this purchase.");
       setCooldown(RESEND_COOLDOWN_SECONDS);
     } catch (err) {
@@ -124,7 +124,7 @@ export default function OtpForm() {
 
   return (
     <TrackStepShell
-      backHref={trackStepUrl("verify", reference)}
+      backHref={trackStepUrl("", reference)}
       title="Enter Verification Code"
       subtitle="Enter the 6 digit verification code sent to your email address. It expires in 10 minutes."
     >

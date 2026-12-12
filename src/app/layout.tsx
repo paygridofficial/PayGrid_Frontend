@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import "./globals.css";
 import StoreProvider from "@/components/providers/StoreProvider";
 import SessionBootstrap from "@/components/providers/SessionBootstrap";
+import PwaProvider from "@/components/providers/PwaProvider";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -18,20 +19,23 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: {
-    default: "PayGrid | Secure Payments, Clear Records",
-    template: "%s | PayGrid",
-  },
+  title: "PayGrid | Secure payments, held until you are happy",
   description:
-    "PayGrid helps businesses manage online payments with verified payment records, clear transaction visibility and structured dispute handling.",
+    "Collect payments, track orders and manage disputes. PayGrid holds the money safely until the buyer is happy.",
   applicationName: "PayGrid",
-  keywords: [
-    "PayGrid",
-    "secure payments",
-    "payment management",
-    "transaction tracking",
-    "online business payments",
-  ],
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "PayGrid",
+    statusBarStyle: "default",
+  },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#174C4F",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({
@@ -46,6 +50,7 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <StoreProvider>
             <SessionBootstrap>{children}</SessionBootstrap>
+            <PwaProvider />
           </StoreProvider>
         </Suspense>
       </body>

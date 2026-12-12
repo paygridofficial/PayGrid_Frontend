@@ -5,10 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import TrackStepShell from "./TrackStepShell";
 import { FormError, TrackButton, TrackField } from "./TrackField";
 import { getApiErrorMessage } from "@/lib/errors";
-import { trackStepUrl } from "@/lib/orderTracking";
+import { getSavedBuyerEmail } from "@/lib/buyerEmail";
+import { trackStepUrl, trackingEmailKey } from "@/lib/orderTracking";
 import { useRequestTrackingCodeMutation } from "@/store/api/ordersApi";
 import { normalizeOrderReference } from "@/validation/orderTracking";
-import { REFERENCE_CODE_REGEX } from "@/config/constants";
 
 export default function FindOrderForm() {
   const router = useRouter();
@@ -37,15 +37,27 @@ export default function FindOrderForm() {
       setError("Enter your tracking ID.");
       return;
     }
-    if (REFERENCE_CODE_REGEX.test(id)) {
-      setError("Enter a valid tracking ID, e.g. TRK-83920475.");
-      return;
-    }
 
     try {
-      // Emails a one-time code to the email used at payment.
-      await requestCode({ trackingId: id }).unwrap();
-      router.push(trackStepUrl("verify", id));
+      const savedEmail = getSavedBuyerEmail();
+
+      // Emails a one-time code. The saved email is sent with the tracking ID.
+      await requestCode({
+        trackingId: id,
+        ...(savedEmail ? { email: savedEmail } : {}),
+      }).unwrap();
+
+      if (savedEmail) {
+        // Same place the OTP screen reads it from, so it can verify the code.
+        try {
+          sessionStorage.setItem(trackingEmailKey(id), savedEmail);
+        } catch {
+          // storage unavailable: the code page will send the buyer to the email step
+        }
+        router.push(trackStepUrl("otp", id));
+      } else {
+        router.push(trackStepUrl("verify", id));
+      }
     } catch (err) {
       setFormError(
         getApiErrorMessage(
